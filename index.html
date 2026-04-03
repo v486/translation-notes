@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta http-equiv="x-dns-prefetch-control" content="off">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>如何製作準確順暢的日文輕小說中文翻譯：完整指南</title>
+    <style>
+        :root {
+            --primary: #1a2a3a;
+            --accent: #c0392b;
+            --accent2: #2980b9;
+            --accent3: #27ae60;
+            --bg: #faf8f5;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5a6a7a;
+            --border: #e0dbd3;
+            --code-bg: #1e1e2e;
+            --code-text: #cdd6f4;
+            --highlight: #fff8e1;
+            --info: #e3f2fd;
+            --success: #e8f5e9;
+            --warning: #fff3e0;
+            --danger: #fce4ec;
+            --quote-bg: #f3f0ea;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: "Noto Serif TC", "Source Han Serif TC", Georgia, serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.95;
+            font-size: 16px;
+        }
+        .download-bar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px; text-align: center;
+        }
+        .download-btn {
+            background: var(--accent); color: #fff; border: none;
+            padding: 10px 32px; border-radius: 6px;
+            font-size: 0.95rem; cursor: pointer;
+            font-family: inherit; transition: background 0.2s; letter-spacing: 1px;
+        }
+        .download-btn:hover { background: #a93226; }
+        .hero {
+            background: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 40%, #4a3728 100%);
+            color: #fff; padding: 70px 24px 60px; text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: '翻訳指南'; position: absolute; font-size: 160px; opacity: 0.04;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-weight: 900; white-space: nowrap; letter-spacing: 20px;
+        }
+        .hero h1 { font-size: clamp(1.5rem, 4vw, 2.3rem); position: relative; letter-spacing: 3px; margin-bottom: 10px; }
+        .hero .subtitle { font-size: clamp(0.88rem, 2vw, 1.05rem); opacity: 0.8; position: relative; font-style: italic; }
+        .hero .version { margin-top: 14px; font-size: 0.82rem; opacity: 0.55; position: relative; }
+        .toc-wrap { max-width: 900px; margin: -32px auto 0; padding: 0 20px; position: relative; z-index: 10; }
+        .toc {
+            background: var(--card-bg); border-radius: 14px;
+            padding: 30px 36px; box-shadow: 0 6px 24px rgba(0,0,0,0.07);
+            border: 1px solid var(--border);
+        }
+        .toc h2 { font-size: 1.15rem; margin-bottom: 14px; color: var(--accent); }
+        .toc-section-title {
+            font-weight: 700; font-size: 0.88rem; color: var(--accent2);
+            margin: 12px 0 4px; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 20px; }
+        .toc a { color: var(--text); text-decoration: none; font-size: 0.9rem; padding: 4px 0; display: block; transition: color 0.2s; }
+        .toc a:hover { color: var(--accent); }
+        .toc a .num { color: var(--accent2); font-weight: 700; margin-right: 5px; }
+        .content { max-width: 900px; margin: 0 auto; padding: 44px 20px 80px; }
+        .part-header {
+            text-align: center; margin: 56px 0 36px; padding: 28px 20px;
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: #fff; border-radius: 12px;
+        }
+        .part-header .part-label { font-size: 0.82rem; letter-spacing: 4px; text-transform: uppercase; opacity: 0.7; margin-bottom: 6px; }
+        .part-header h2 { font-size: clamp(1.2rem, 3vw, 1.55rem); }
+        .section { margin-bottom: 44px; }
+        .section-header {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 3px solid var(--accent);
+        }
+        .section-num {
+            background: var(--accent); color: #fff; min-width: 38px; height: 38px;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: 0.95rem; flex-shrink: 0;
+        }
+        .section-header h3 { font-size: clamp(1.1rem, 2.5vw, 1.35rem); color: var(--primary); border: none; padding: 0; margin: 0; }
+        h3 { font-size: 1.12rem; color: var(--primary); margin: 26px 0 12px; padding-left: 14px; border-left: 4px solid var(--accent2); }
+        h4 { font-size: 1rem; color: var(--text-light); margin: 18px 0 8px; font-weight: 700; }
+        p { margin-bottom: 14px; text-align: justify; }
+        strong { color: #1a252f; }
+        .card {
+            background: var(--card-bg); border-radius: 10px; padding: 20px 24px;
+            margin: 16px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+        .card.highlight { background: var(--highlight); border-color: #f0d78c; }
+        .card.info { background: var(--info); border-color: #90caf9; }
+        .card.success { background: var(--success); border-color: #a5d6a7; }
+        .card.warning { background: var(--warning); border-color: #ffcc80; }
+        .card.danger { background: var(--danger); border-color: #ef9a9a; }
+        .card-title { font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .cite-block {
+            background: var(--quote-bg); border-left: 4px solid var(--accent2);
+            padding: 14px 20px; margin: 16px 0; border-radius: 0 8px 8px 0;
+            font-style: italic; font-size: 0.95rem;
+        }
+        .cite-block .cite-src { display: block; font-style: normal; font-size: 0.82rem; color: var(--text-light); margin-top: 6px; }
+        .code-block {
+            background: var(--code-bg); color: var(--code-text); border-radius: 8px;
+            padding: 20px; margin: 16px 0; overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.86rem; line-height: 1.75; white-space: pre-wrap; word-break: break-all;
+        }
+        .code-block .cm { color: #6c7086; }
+        .code-block .kw { color: #cba6f7; }
+        .code-block .st { color: #a6e3a1; }
+        .code-block .lb { color: #f9e2af; }
+        .code-block .ac { color: #f38ba8; }
+        code {
+            background: #ede8df; padding: 2px 6px; border-radius: 3px;
+            font-size: 0.88em; font-family: 'Consolas', monospace;
+        }
+        .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 8px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        thead { background: var(--primary); color: #fff; }
+        th { padding: 11px 14px; text-align: left; font-weight: 600; }
+        td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+        tbody tr:nth-child(even) { background: #f8f6f2; }
+        tbody tr:hover { background: #eee8dc; }
+        .example { background: var(--card-bg); border-radius: 10px; margin: 16px 0; overflow: hidden; border: 1px solid var(--border); }
+        .example-hd { background: #34495e; color: #fff; padding: 8px 18px; font-size: 0.86rem; font-weight: 600; }
+        .example-hd.green { background: #27ae60; }
+        .example-hd.blue { background: #2980b9; }
+        .example-hd.orange { background: #e67e22; }
+        .example-hd.purple { background: #8e44ad; }
+        .example-bd { padding: 16px 18px; }
+        .example-row { margin-bottom: 10px; }
+        .example-row:last-child { margin-bottom: 0; }
+        .tag {
+            display: inline-block; font-size: 0.73rem; padding: 1px 8px;
+            border-radius: 4px; margin-right: 8px; font-weight: 700; vertical-align: middle;
+        }
+        .tag.jp { background: #ffebee; color: #c62828; }
+        .tag.cn { background: #e8f5e9; color: #2e7d32; }
+        .tag.bad { background: #ffcdd2; color: #b71c1c; }
+        .tag.good { background: #c8e6c9; color: #1b5e20; }
+        .tag.a { background: #e3f2fd; color: #1565c0; }
+        .tag.b { background: #f3e5f5; color: #7b1fa2; }
+        .tag.cot { background: #fff3e0; color: #e65100; }
+        .tag.final { background: #e8f5e9; color: #2e7d32; }
+        .tag.ref { background: #f5f5f5; color: #616161; }
+        .tag.polish { background: #fce4ec; color: #880e4f; }
+        .tip {
+            display: flex; gap: 12px; align-items: flex-start;
+            background: #f0f7ff; border-left: 4px solid var(--accent2);
+            padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0;
+        }
+        .warn {
+            display: flex; gap: 12px; align-items: flex-start;
+            background: #fff8f0; border-left: 4px solid #e67e22;
+            padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0;
+        }
+        .callout-icon { font-size: 1.2rem; flex-shrink: 0; }
+        .workflow-step { display: flex; gap: 16px; margin: 14px 0; align-items: flex-start; }
+        .ws-num {
+            background: var(--accent2); color: #fff; width: 32px; height: 32px;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: 0.85rem;
+            flex-shrink: 0; margin-top: 2px;
+        }
+        .ws-content { flex: 1; }
+        .sep { text-align: center; margin: 44px 0; color: var(--text-light); font-size: 1.1rem; letter-spacing: 14px; }
+        .ref-list { font-size: 0.85rem; color: var(--text-light); line-height: 1.8; }
+        .ref-list li { margin-bottom: 4px; list-style: none; padding-left: 2em; text-indent: -2em; }
+        .footer {
+            text-align: center; padding: 28px 20px; color: var(--text-light);
+            font-size: 0.83rem; border-top: 1px solid var(--border);
+            max-width: 900px; margin: 0 auto;
+        }
+        .back-top {
+            position: fixed; bottom: 24px; right: 24px; background: var(--accent);
+            color: #fff; width: 44px; height: 44px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 1.3rem; box-shadow: 0 3px 14px rgba(0,0,0,0.22);
+            opacity: 0; transition: opacity 0.3s; z-index: 90;
+        }
+        .back-top.show { opacity: 1; }
+        /* Diff / comparison blocks */
+        .diff-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+        .diff-block { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+        .diff-block .diff-hd { padding: 6px 14px; font-size: 0.82rem; font-weight: 700; }
+        .diff-block.model-a .diff-hd { background: #2980b9; color: #fff; }
+        .diff-block.model-b .diff-hd { background: #8e44ad; color: #fff; }
+        .diff-block.model-final .diff-hd { background: #27ae60; color: #fff; }
+        .diff-block .diff-bd { padding: 12px 14px; font-size: 0.9rem; background: #fff; line-height: 1.8; }
+        .diff-block .diff-bd .err { color: #c0392b; text-decoration: underline wavy #c0392b; }
+        .diff-block .diff-bd .ok { color: #27ae60; font-weight: 700; }
+        .arrow-down { text-align: center; font-size: 1.5rem; color: var(--accent2); margin: 8px 0; }
+        /* Step demo box */
+        .step-demo {
+            background: #f8f6f2; border: 2px dashed var(--accent2);
+            border-radius: 10px; padding: 20px; margin: 20px 0;
+        }
+        .step-demo-title {
+            font-weight: 700; color: var(--accent2); margin-bottom: 12px;
+            font-size: 1rem; display: flex; align-items: center; gap: 8px;
+        }
+        @media (max-width: 640px) {
+            .toc { padding: 20px; }
+            .toc-grid { grid-template-columns: 1fr; }
+            .code-block { padding: 14px; font-size: 0.8rem; }
+            th, td { padding: 8px 10px; }
+            .diff-container { grid-template-columns: 1fr; }
+            .section-header { flex-wrap: wrap; }
+        }
+        @media print {
+            .download-bar { display: none; }
+            .back-top { display: none; }
+            .hero { padding: 30px 20px; }
+            body { font-size: 11pt; }
+            .card, .example, .code-block { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+
+
+<div class="hero">
+    <h1>如何製作準確順暢的日文輕小說中文翻譯</h1>
+    <div class="subtitle">完整指南</div>
+    <div class="version">2026 年 4 月版 · 整合理論基礎、Prompt 工程、多模型共識與進階方法論</div>
+</div>
+
+<div class="toc-wrap">
+    <nav class="toc">
+        <h2>📑 目錄</h2>
+        <div class="toc-section-title">第一部分：理論基礎</div>
+        <div class="toc-grid">
+            <a href="#s1-1"><span class="num">1.1</span> 「信達雅」：中文翻譯的經典品質框架</a>
+            <a href="#s1-2"><span class="num">1.2</span> 多模型共識綜合</a>
+            <a href="#s1-3"><span class="num">1.3</span> Prompt 工程：思維鏈與少樣本提示</a>
+            <a href="#s1-4"><span class="num">1.4</span> 為什麼 AI 翻譯日文輕小說需要這套方法</a>
+        </div>
+        <div class="toc-section-title">第二部分：四大特殊難點</div>
+        <div class="toc-grid">
+            <a href="#s2-1"><span class="num">2.1</span> 主語省略（最大痛點）</a>
+            <a href="#s2-2"><span class="num">2.2</span> 擬聲擬態詞（オノマトペ）</a>
+            <a href="#s2-3"><span class="num">2.3</span> 語言結構的根本差異</a>
+            <a href="#s2-4"><span class="num">2.4</span> 輕小說特有的文體要素</a>
+        </div>
+        <div class="toc-section-title">第三部分：多模型共識 AI 翻譯工作流</div>
+        <div class="toc-grid">
+            <a href="#s3-1"><span class="num">3.1</span> 階段一：前期準備——術語表</a>
+            <a href="#s3-2"><span class="num">3.2</span> 階段二：生成多份 AI 翻譯草稿</a>
+            <a href="#s3-3"><span class="num">3.3</span> 階段三：多模型共識綜合</a>
+            <a href="#s3-4"><span class="num">3.4</span> 階段四：潤色——達與雅</a>
+        </div>
+        <div class="toc-section-title">第四部分：專項場景策略</div>
+        <div class="toc-grid">
+            <a href="#s4-1"><span class="num">4.1</span> 密集對話段落</a>
+            <a href="#s4-2"><span class="num">4.2</span> 戰鬥 / 動作場面</a>
+            <a href="#s4-3"><span class="num">4.3</span> 敬語與角色語氣</a>
+            <a href="#s4-4"><span class="num">4.4</span> 文化特有表達</a>
+        </div>
+        <div class="toc-section-title">第五部分：品質保障與推薦工具</div>
+        <div class="toc-grid">
+            <a href="#s5-1"><span class="num">5.1</span> 人工審閱重點</a>
+            <a href="#s5-2"><span class="num">5.2</span> 翻譯記憶的累積</a>
+            <a href="#s5-3"><span class="num">5.3</span> 推薦工具</a>
+        </div>
+        <div class="toc-section-title">第六部分：進階技術（選讀）</div>
+        <div class="toc-grid">
+            <a href="#s6-1"><span class="num">6.1</span> Agentic Translation</a>
+            <a href="#s6-2"><span class="num">6.2</span> RAG 與動態翻譯記憶庫</a>
+        </div>
+        <div class="toc-section-title">總結</div>
+        <div class="toc-grid">
+            <a href="#s7"><span class="num">✦</span> 完整工作流程一覽與結語</a>
+            <a href="#refs"><span class="num">✦</span> 參考來源</a>
+        </div>
+    </nav>
+</div>
+
+<main class="content">
+
+<!-- ==================== PART 1 ==================== -->
+<div class="part-header">
+    <div class="part-label">Part I</div>
+    <h2>理論基礎——為什麼需要系統化的翻譯流程</h2>
+</div>
+
+<section class="section" id="s1-1">
+    <div class="section-header">
+        <div class="section-num">1.1</div>
+        <h3>「信達雅」：中文翻譯的經典品質框架</h3>
+    </div>
+    <p>任何中文翻譯的品質討論，都繞不開一個核心框架。「信、達、雅」由中國近代啟蒙思想家、翻譯家嚴復提出，又稱「三難原則」，出自嚴復譯著《天演論》中的「譯例言」。</p>
+    <div class="cite-block">
+        「譯事三難：信、達、雅。求其信已大難矣，顧信矣不達，雖譯猶不譯也，則達尚焉。」
+        <span class="cite-src">——嚴復《天演論・譯例言》</span>
+    </div>
+    <p>三者各有所指：<strong>「信」（faithfulness）</strong>指意義不悖原文，即譯文要準確，不偏離、不遺漏，也不隨意增減意思；<strong>「達」（expressiveness）</strong>指不拘泥於原文形式，譯文通順明白；<strong>「雅」（elegance）</strong>則指譯文選用的詞語要得體，追求文章的簡明優雅。</p>
+
+    <!-- NEW: 信達雅實例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：用「信達雅」三個維度分析同一句翻譯</div>
+        <div class="example">
+            <div class="example-hd">原文</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>彼女は頬を赤らめながら、そっと手紙を差し出した。</div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd orange">翻譯 A：只有「信」，缺「達」和「雅」</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag cn">中文</span>她一邊使臉頰變紅一邊悄悄地把信件伸出來了。</div>
+                <div class="example-row"><small style="color:#999">分析：意思正確（✅信），但語句彆扭不通順（❌達），用詞生硬毫無美感（❌雅）。</small></div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd blue">翻譯 B：有「信」和「達」，缺「雅」</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag cn">中文</span>她臉紅了，悄悄把信遞了出去。</div>
+                <div class="example-row"><small style="color:#999">分析：意思正確（✅信），讀起來通順（✅達），但用詞平淡，缺少「そっと」那種小心翼翼的感覺（❌雅）。</small></div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd green">翻譯 C：「信」「達」「雅」兼備</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag good">✅</span>她雙頰泛起紅暈，輕輕地將那封信遞了過來。</div>
+                <div class="example-row"><small style="color:#999">分析：意思準確（✅信），語句自然通順（✅達），「泛起紅暈」「輕輕地」精準還原了原文的細膩感（✅雅）。</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card highlight">
+        <div class="card-title">💡 在本指南中的應用方式</div>
+        <p>我們不將「信達雅」視為不可動搖的教條，而是將其作為一個<strong>實用的品質檢查維度</strong>——翻譯是否準確（信）？讀起來是否通順（達）？文風是否得體（雅）？這三個問題，恰好對應了 AI 翻譯流程中不同階段需要解決的不同問題。</p>
+    </div>
+</section>
+
+<section class="section" id="s1-2">
+    <div class="section-header">
+        <div class="section-num">1.2</div>
+        <h3>多模型共識綜合：AI 時代的翻譯新方法論</h3>
+    </div>
+    <p>傳統翻譯依靠單一譯者的功力。AI 時代帶來了一個全新的可能性：讓多個不同的 AI 模型各自翻譯同一段文字，然後綜合出最佳結果。</p>
+    <div class="cite-block">
+        翻譯中的一個關鍵挑戰是，最佳的翻譯模型因輸入內容而異，任何單一模型都不可能始終保證最高品質。
+        <span class="cite-src">——Multi-LLM Ensemble Translation 研究 [3]</span>
+    </div>
+
+    <!-- NEW: 多模型對比示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：為什麼同一段文字不同模型翻譯結果會不一樣</div>
+        <div class="example">
+            <div class="example-hd">原文</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>「……ったく、しょうがないな。ほら、これやるよ」<br>そう言って、ぶっきらぼうにお守りを押し付けてきた。</div>
+            </div>
+        </div>
+        <div class="diff-container">
+            <div class="diff-block model-a">
+                <div class="diff-hd">模型 A（擅長語氣還原）</div>
+                <div class="diff-bd">「……真是的，沒辦法啦。喏，<span class="ok">這個給你</span>。」<br>他這麼說著，<span class="ok">不耐煩地</span>把御守塞了過來。</div>
+            </div>
+            <div class="diff-block model-b">
+                <div class="diff-hd">模型 B（擅長準確度但語氣偏硬）</div>
+                <div class="diff-bd">「……真是，沒有辦法呢。看，<span class="err">把這個做給你</span>。」<br>這樣說著，<span class="ok">粗魯地</span>把護身符遞了過來。</div>
+            </div>
+        </div>
+        <p><small style="color:#999">模型 A 的語氣更自然（「喏」「塞了過來」），但模型 B 把「お守り」精確翻為「護身符」。「やるよ」被模型 B 誤譯為「做給你」（應為「給你」）。綜合兩者的優勢，才能得到最佳結果。</small></p>
+    </div>
+
+    <p>基於這個認識，研究者開發了「多模型共識翻譯」（Multi-LLM Ensemble Translation）方法：首先從多個不同的大型語言模型生成多樣化的翻譯候選，然後由一個大型語言模型根據對所有候選方案各自優缺點的分析，生成高品質的最終翻譯。品質評估證實，<strong>共識方法產生的翻譯優於任何單一的最先進大型語言模型</strong> [3]。</p>
+    <div class="warn">
+        <div class="callout-icon">⚠️</div>
+        <div><strong>注意：</strong>獨立實測也顯示，綜合模型的品質非常重要，不同模型之間存在顯著的性能差異 [5]。因此選對「最後綜合用的模型」至關重要。</div>
+    </div>
+</section>
+
+<section class="section" id="s1-3">
+    <div class="section-header">
+        <div class="section-num">1.3</div>
+        <h3>Prompt 工程的兩大關鍵技巧：思維鏈與少樣本提示</h3>
+    </div>
+    <h4>① 思維鏈（Chain-of-Thought, CoT）</h4>
+    <p>CoT 翻譯通過訓練語言模型模擬人類的推理過程來應對挑戰。模型不再一步生成譯文，而是先將原文分解為一系列中間邏輯步驟——識別主語和動詞、解決代名詞歧義、辨認慣用語，然後綜合為連貫的翻譯 [10]。</p>
+
+    <!-- NEW: CoT 示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：思維鏈（CoT）讓 AI 先推理再翻譯</div>
+        <div class="example">
+            <div class="example-hd">原文（省略了主語，誰在說話？）</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>「今日はありがとう。おかげで助かったよ」<br>「……べ、別に。たまたま通りかかっただけだし」</div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd orange">不使用 CoT → AI 直接翻譯（容易出錯）</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag bad">❌</span>「今天謝謝你了。多虧了你我才得救。」<br>「……才、才不是。只是剛好路過而已。」</div>
+                <div class="example-row"><small style="color:#999">問題：沒有標示說話者，讀者無法判斷是誰在說話。也無法確認 AI 是否正確理解了對話關係。</small></div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd green">使用 CoT → AI 先分析再翻譯</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag cot">推理</span><strong>AI 的推理過程：</strong></div>
+                <div class="example-row" style="background:#fff8e1;padding:10px;border-radius:6px;font-size:0.9rem;">
+                    第一句「ありがとう」「おかげで助かった」→ 表達感謝的語氣，用「よ」結尾，語氣溫和直率 → 根據術語表，符合角色「蒂亞」的溫柔說話方式。<br>
+                    第二句「べ、別に」→ 結巴的否定，典型的傲嬌表達；「だし」結尾，語氣偏隨意 → 根據術語表，符合角色「艾德」的豪爽但彆扭的說話方式。
+                </div>
+                <div class="example-row" style="margin-top:10px;"><span class="tag good">✅ 翻譯</span></div>
+                <div class="example-row">
+                    蒂亞：「今天真的謝謝你呢。多虧有你才得救了喔。」<br>
+                    艾德：「……才、才沒有。只是老子剛好路過而已啦。」
+                </div>
+                <div class="example-row"><small style="color:#999">效果：AI 不僅正確識別了說話者，還根據角色設定匹配了各自的語氣詞（蒂亞的「呢」「喔」、艾德的「老子」「啦」）。</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card info">
+        <div class="card-title">📊 實測數據</div>
+        <p>研究顯示，與不鼓勵推理的提示相比，使用 CoT 推理的最佳模型在指代消解任務上達到約 <strong>90% 的準確率</strong> [2]。</p>
+    </div>
+
+    <h4>② 少樣本提示（Few-Shot Prompting）</h4>
+    <p>少樣本提示在提示中提供示範來引導模型獲得更好的表現，這些示範為後續的範例起到條件調節作用 [7]。</p>
+
+    <!-- NEW: Few-Shot 示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：有無「少樣本提示」的翻譯對比</div>
+        <div class="example">
+            <div class="example-hd">原文</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>一瞬の静寂。そして、轟音とともに世界が揺れた。</div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd orange">零樣本（不提供範例）→ 翻譯正確但平淡</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag cn">中文</span>一瞬間的寂靜。然後，伴隨著巨大的聲音世界震動了。</div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd green">少樣本（提供 1 組文風範例後）→ 生動有力</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag good">✅</span>剎那間萬籟俱寂。旋即，一聲轟鳴撕裂天際，大地劇烈震顫。</div>
+                <div class="example-row"><small style="color:#999">提供的文風範例讓 AI 學到：戰鬥場面要用短句營造節奏感、善用四字成語、動詞要有力量感。</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card info">
+        <div class="card-title">📊 實測數據</div>
+        <p>少樣本提示能帶來 <strong>15–40% 的準確度提升</strong> [8]。多篇研究指出，<strong>2 個範例後就有顯著提升</strong>，之後便趨於平穩 [3]。因此 1～2 組高品質範例就足夠了。</p>
+    </div>
+</section>
+
+<section class="section" id="s1-4">
+    <div class="section-header">
+        <div class="section-num">1.4</div>
+        <h3>為什麼 AI 翻譯日文輕小說特別需要這套方法？</h3>
+    </div>
+    <p>AI 翻譯已經從「勉強能看」進化到了「可以閱讀」的水準。有了大型語言模型的加持，不僅可以生成流暢的譯文，根據上下文推測語意，甚至能模仿原文的文句風格 [4]。然而，日文輕小說翻譯成中文仍然存在幾個 AI 特別容易犯錯的領域——正是這些領域讓「隨便丟給一個 AI 就好」的做法不可靠。</p>
+</section>
+
+<!-- ==================== PART 2 ==================== -->
+<div class="part-header">
+    <div class="part-label">Part II</div>
+    <h2>認識日文輕小說翻譯的四大特殊難點</h2>
+</div>
+
+<section class="section" id="s2-1">
+    <div class="section-header">
+        <div class="section-num">2.1</div>
+        <h3>難點一：主語省略（最大痛點）</h3>
+    </div>
+    <p>日文是一種極度依賴語境推斷主語的語言。社群反映 AI 翻譯「會有一些超譯和翻錯說話者主語的誤會」，且「主語對調的問題現在好像還沒解」[6]。</p>
+
+    <div class="example">
+        <div class="example-hd">範例：複雜場景中的主語省略</div>
+        <div class="example-bd">
+            <div class="example-row"><span class="tag jp">原文</span>
+剣を構えて、一歩前に出た。<br>
+「下がれ！」<br>
+振り返ると、微笑んでいた。<br>
+「大丈夫。信じてる」
+            </div>
+            <div class="example-row"><span class="tag bad">❌ 誤譯</span>
+她架起劍，向前踏出一步。<br>
+「退後！」<br>
+回頭一看，<span style="color:#c0392b;font-weight:bold">她</span>在微笑。<br>
+「沒關係。我相信你。」<br>
+<small style="color:#999">（AI 把四句的主語都當成同一個人。但實際上：第1-2句是艾德在保護蒂亞，第3-4句是蒂亞在微笑和鼓勵艾德。）</small>
+            </div>
+            <div class="example-row"><span class="tag good">✅ 正確</span>
+艾德舉起劍，向前踏出一步。<br>
+「退後！」<br>
+回頭一看，蒂亞正微笑著。<br>
+「沒事的。我相信你喔。」
+            </div>
+        </div>
+    </div>
+
+    <div class="card danger">
+        <div class="card-title">🔴 最高優先級</div>
+        <p>這正是「信」層面最容易崩壞的地方——如果 AI 連「誰在說話」都搞錯了，後面的通順和文風就毫無意義。因此在我們的流程中，主語判斷的推理與核實被放在最優先的位置。</p>
+    </div>
+</section>
+
+<section class="section" id="s2-2">
+    <div class="section-header">
+        <div class="section-num">2.2</div>
+        <h3>難點二：擬聲擬態詞（オノマトペ）</h3>
+    </div>
+    <p>日語中擬聲和擬態語的數量眾多，描繪形象的分類十分細緻 [7]。有些日語擬聲擬態語非常難以翻譯成為其他語言 [8]。</p>
+
+    <!-- NEW: 擬聲詞大量示例 -->
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>日文</th><th>語感</th><th>❌ 常見誤譯</th><th>✅ 推薦譯法</th></tr></thead>
+            <tbody>
+                <tr><td>ドキドキ</td><td>心跳加速（緊張/心動）</td><td>「撲通撲通」（過度童趣）</td><td>心頭一跳 / 心跳驟然加速</td></tr>
+                <tr><td>じーっ</td><td>目不轉睛地凝視</td><td>「一直看」（太口語）</td><td>目不轉睛地盯著 / 定定地望著</td></tr>
+                <tr><td>ふわふわ</td><td>蓬鬆輕柔飄浮</td><td>「蓬鬆」（僅描述觸感）</td><td>軟綿綿的 / 輕飄飄地</td></tr>
+                <tr><td>ギリギリ</td><td>勉勉強強、千鈞一髮</td><td>「很危險地」（語感消失）</td><td>千鈞一髮 / 險之又險</td></tr>
+                <tr><td>ぐるぐる</td><td>轉圈、暈頭轉向</td><td>「轉轉轉」（直接音譯感）</td><td>天旋地轉 / 不住地打轉</td></tr>
+                <tr><td>シーン</td><td>一片死寂</td><td>（直接省略不翻）</td><td>鴉雀無聲 / 萬籟俱寂</td></tr>
+                <tr><td>にこにこ</td><td>笑瞇瞇（溫暖的笑）</td><td>「笑著」（失去畫面感）</td><td>笑瞇瞇地 / 滿臉堆笑</td></tr>
+                <tr><td>ぞっ</td><td>寒意竄過全身</td><td>「打了個冷顫」（尚可但扁平）</td><td>一股寒意竄上脊背 / 汗毛倒豎</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section" id="s2-3">
+    <div class="section-header">
+        <div class="section-num">2.3</div>
+        <h3>難點三：語言結構的根本差異</h3>
+    </div>
+    <p>日文的句法結構（SOV 語序、名詞修飾語前置、動詞後置）與中文（SVO 語序）有根本性的不同。</p>
+
+    <!-- NEW: 更多結構差異範例 -->
+    <div class="example">
+        <div class="example-hd">範例 1：被動句轉換</div>
+        <div class="example-bd">
+            <div class="example-row"><span class="tag jp">日文</span>先生に褒められて、嬉しかった。</div>
+            <div class="example-row"><span class="tag bad">❌</span>被老師表揚了，很高興。<small style="color:#999">（保留被動式，中文讀起來不自然）</small></div>
+            <div class="example-row"><span class="tag good">✅</span>老師誇獎了我，我很高興。</div>
+        </div>
+    </div>
+    <div class="example">
+        <div class="example-hd blue">範例 2：超長修飾語的拆分</div>
+        <div class="example-bd">
+            <div class="example-row"><span class="tag jp">日文</span>昨日の夜、街で偶然出会った、あの赤い髪の魔法使いの少女が持っていた杖は、伝説の聖杖だった。</div>
+            <div class="example-row"><span class="tag bad">❌</span>昨天晚上在街上偶然遇見的那個紅頭髮的魔法使少女拿著的杖是傳說中的聖杖。<small style="color:#999">（一句到底，中文讀起來極度吃力）</small></div>
+            <div class="example-row"><span class="tag good">✅</span>昨天晚上，我在街上偶然遇見了一位紅髮少女魔法師。她手中的法杖，竟然就是傳說中的聖杖。<small style="color:#999">（拆成兩句，資訊層次更清晰）</small></div>
+        </div>
+    </div>
+    <div class="example">
+        <div class="example-hd purple">範例 3：授受表達（てくれる/てもらう）</div>
+        <div class="example-bd">
+            <div class="example-row"><span class="tag jp">日文</span>ティアに回復魔法をかけてもらった。</div>
+            <div class="example-row"><span class="tag bad">❌</span>被蒂亞施加了回復魔法。<small style="color:#999">（中文的「被」帶有負面含義）</small></div>
+            <div class="example-row"><span class="tag good">✅</span>蒂亞替我施展了治癒魔法。<small style="color:#999">（轉換視角，去掉「被」字）</small></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="s2-4">
+    <div class="section-header">
+        <div class="section-num">2.4</div>
+        <h3>難點四：輕小說特有的文體要素</h3>
+    </div>
+    <p>輕小說不同於一般文學作品，有大量二次元特有的文體表現需要處理 [9]。</p>
+
+    <!-- NEW: 更多角色語氣範例 -->
+    <div class="example">
+        <div class="example-hd">範例：同一句話，不同角色類型的翻譯</div>
+        <div class="example-bd">
+            <div class="example-row"><span class="tag jp">原句</span>「ここは私に任せてください」（請把這裡交給我）</div>
+            <div class="example-row"><span class="tag ref">騎士（正經嚴肅）</span>「這裡交給我就行了。」</div>
+            <div class="example-row"><span class="tag ref">大小姐（優雅高貴）</span>「此處便交由我來處理吧。」</div>
+            <div class="example-row"><span class="tag ref">熱血少年（中二病）</span>「這裡就交給本大爺吧！」</div>
+            <div class="example-row"><span class="tag ref">害羞少女（怯生生）</span>「那、那個……這裡讓我來就好了……」</div>
+            <div class="example-row"><span class="tag ref">老練傭兵（隨意粗獷）</span>「這兒我來搞定，你們閃一邊。」</div>
+        </div>
+    </div>
+
+    <div class="example">
+        <div class="example-hd orange">範例：中二病台詞的翻譯平衡</div>
+        <div class="example-bd">
+            <div class="example-row"><span class="tag jp">日文</span>「我が右手に封印されし闇の力よ……解放せよ！」</div>
+            <div class="example-row"><span class="tag bad">❌ 過度簡化</span>「我右手的黑暗力量……釋放吧！」<small style="color:#999">（丟失了中二病的儀式感）</small></div>
+            <div class="example-row"><span class="tag good">✅ 保留中二感</span>「吾之右手所封印的闇之力啊……解放吧！」<small style="color:#999">（「吾」「闇」保留了角色刻意使用古風的特色）</small></div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== PART 3 ==================== -->
+<div class="part-header">
+    <div class="part-label">Part III</div>
+    <h2>建立多模型共識的 AI 翻譯工作流</h2>
+</div>
+<p>以下將理論轉化為具體操作步驟。每個階段都附帶完整的操作示例。</p>
+
+<section class="section" id="s3-1">
+    <div class="section-header">
+        <div class="section-num">3.1</div>
+        <h3>階段一：前期準備——建立結構化術語表與背景設定</h3>
+    </div>
+    <p>這是整個流程中最容易被忽略、但對品質影響最大的步驟。有經驗的使用者指出，「先做好人名設定，翻出來的可能比以前找人翻的還好」[6]。</p>
+
+    <h4>JSON 術語表範例</h4>
+    <div class="code-block"><span class="cm">// 推薦的 JSON 結構化術語表</span>
+{
+  <span class="st">"角色"</span>: [
+    {<span class="st">"日文"</span>: <span class="st">"ティア"</span>, <span class="st">"中文"</span>: <span class="st">"蒂亞"</span>, <span class="st">"性別"</span>: <span class="st">"女"</span>, <span class="st">"語氣"</span>: <span class="st">"溫柔，句尾常帶「呢」「喔」"</span>},
+    {<span class="st">"日文"</span>: <span class="st">"エド"</span>, <span class="st">"中文"</span>: <span class="st">"艾德"</span>, <span class="st">"性別"</span>: <span class="st">"男"</span>, <span class="st">"語氣"</span>: <span class="st">"豪爽直白，自稱「老子」"</span>},
+    {<span class="st">"日文"</span>: <span class="st">"リゼット先生"</span>, <span class="st">"中文"</span>: <span class="st">"莉潔特老師"</span>, <span class="st">"性別"</span>: <span class="st">"女"</span>, <span class="st">"語氣"</span>: <span class="st">"使用敬語，禮貌正式"</span>}
+  ],
+  <span class="st">"世界觀"</span>: [
+    {<span class="st">"日文"</span>: <span class="st">"聖剣エクスカリバー"</span>, <span class="st">"中文"</span>: <span class="st">"聖劍—誓約勝利之劍"</span>, <span class="st">"備註"</span>: <span class="st">"主角的武器，已有官方譯名"</span>},
+    {<span class="st">"日文"</span>: <span class="st">"魔導学院"</span>, <span class="st">"中文"</span>: <span class="st">"魔導學院"</span>, <span class="st">"備註"</span>: <span class="st">"主要場景"</span>}
+  ],
+  <span class="st">"文化詞"</span>: [
+    {<span class="st">"日文"</span>: <span class="st">"夏祭り"</span>, <span class="st">"中文"</span>: <span class="st">"夏日祭典"</span>, <span class="st">"備註"</span>: <span class="st">"請勿簡譯為「夏祭」"</span>},
+    {<span class="st">"日文"</span>: <span class="st">"先輩"</span>, <span class="st">"中文"</span>: <span class="st">"前輩"</span>, <span class="st">"備註"</span>: <span class="st">"學校場景統一用「前輩」"</span>}
+  ]
+}</div>
+
+    <!-- NEW: 有 vs 無術語表的對比 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：有 vs 無術語表的翻譯對比</div>
+        <div class="example">
+            <div class="example-hd">原文</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>ティアは聖剣エクスカリバーを手に、魔導学院の門をくぐった。<br>「エド先輩、お待たせしました！」</div>
+            </div>
+        </div>
+        <div class="diff-container">
+            <div class="diff-block model-a">
+                <div class="diff-hd">❌ 無術語表 → 譯名不穩定</div>
+                <div class="diff-bd"><span class="err">緹亞</span>手持<span class="err">聖劍Excalibur</span>，穿過了<span class="err">魔法學院</span>的大門。<br>「<span class="err">艾迪</span>學長，讓你久等了！」</div>
+            </div>
+            <div class="diff-block model-final">
+                <div class="diff-hd">✅ 有術語表 → 譯名統一</div>
+                <div class="diff-bd"><span class="ok">蒂亞</span>手握<span class="ok">聖劍——誓約勝利之劍</span>，步入<span class="ok">魔導學院</span>的大門。<br>「<span class="ok">艾德</span>前輩，讓您久等了！」</div>
+            </div>
+        </div>
+        <p><small style="color:#999">沒有術語表時，AI 可能每次都翻出不同的名字（ティア→緹亞/蒂雅/提亞）。有了 JSON 術語表，所有名詞都能保持一致。</small></p>
+    </div>
+
+    <div class="card highlight">
+        <div class="card-title">💡 術語表三大類必備內容</div>
+        <p><strong>第一類：角色名稱對照表</strong>（最關鍵）——日文名、中文譯名、性別和說話風格。</p>
+        <p><strong>第二類：世界觀專有名詞</strong>——魔法名稱、地名、種族名、技能名 [10]。</p>
+        <p><strong>第三類：文化特有詞條</strong>——將容易被 AI 隨意處理的文化詞預先定好 [4]。</p>
+    </div>
+</section>
+
+<section class="section" id="s3-2">
+    <div class="section-header">
+        <div class="section-num">3.2</div>
+        <h3>階段二：生成多份 AI 翻譯草稿（導入思維鏈與滑動窗口）</h3>
+    </div>
+    <p>建議使用<strong>至少兩個不同的 AI 模型</strong>分別翻譯同一段原文 [3]。</p>
+
+    <h4>技巧 ①：滑動窗口（Sliding Window）</h4>
+    <p>在翻譯對話密集的輕小說時，AI 需要足夠的前文來理解上下文（建議 8–15 段落）。但如果不明確區分，AI 經常會把「僅供參考的上下文」也一起翻譯出來。</p>
+
+    <!-- NEW: 滑動窗口示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：滑動窗口的正確用法</div>
+        <p>假設一章有 30 個段落，每次翻譯 5 段。以下是第二批（第 6-10 段）的處理方式：</p>
+        <div class="code-block"><span class="lb">【參考上下文】（僅供理解，請勿翻譯）：</span>
+<span class="cm">// ↓ 這是第 1-5 段，已經翻譯完成，僅供 AI 理解前情</span>
+　エドは魔導学院の廊下を歩いていた。
+　窓の外からは、夏祭りの準備の音が聞こえてくる。
+　「今年も夏祭りか……」
+　ティアと一緒に行った去年のことを思い出す。
+　あの日、ティアは浴衣姿で——
+
+<span class="lb">【目標文本】（請翻譯以下內容）：</span>
+<span class="cm">// ↓ 這才是本次要翻譯的第 6-10 段</span>
+　「エド、何ぼーっとしてるの？」
+　背後からの声に振り返ると、リゼット先生が立っていた。
+　「あ、リゼット先生。すみません」
+　「放課後、職員室に来なさい。大事な話があるの」
+　リゼット先生はそう言い残して、足早に去っていった。</div>
+        <p style="margin-top:12px;"><small style="color:#999">重點：前文（第 1-5 段）讓 AI 知道「艾德正在走廊回憶去年的夏日祭典」，所以當第 6 段有人叫他「發什麼呆」時，AI 能理解上下文。但 AI 只需要翻譯第 6-10 段。</small></p>
+    </div>
+
+    <h4>技巧 ②：思維鏈（Chain-of-Thought）</h4>
+    <p>在 Prompt 中加入「遇到對話時，請先在括號內簡短分析說話者」的指令 [10]。</p>
+
+    <h4>整合後的 Prompt 範本</h4>
+    <div class="code-block"><span class="lb">您是一個專業的輕小說翻譯引擎。</span>請參考提供的術語表與上下文，將【目標文本】翻譯成流暢的繁體中文。
+
+<span class="lb">規則：</span>
+<span class="st">1.</span> 遇到對話時，請先在括號內簡短分析說話者是誰（根據語氣、敬語、上下文），然後再給出翻譯。
+<span class="st">2.</span> 只能翻譯【目標文本】的內容，【參考上下文】僅供理解劇情，<span class="ac">請勿翻譯</span>。
+<span class="st">3.</span> 逐段翻譯，不要改變原文的段落順序和斷行。
+<span class="st">4.</span> 使用全形標點符號。人名和地名按術語表處理，術語表中未收錄者以音譯處理。
+<span class="st">5.</span> 擬聲擬態詞請用中文自然表達，不要直接音譯日文。
+
+<span class="lb">【術語表】：</span>
+<span class="cm">[貼上 JSON 格式術語表]</span>
+
+<span class="lb">【參考上下文】（僅供理解，請勿翻譯）：</span>
+<span class="cm">[貼上前面 8-10 段的日文原文]</span>
+
+<span class="lb">【目標文本】（請翻譯以下內容）：</span>
+<span class="cm">[貼上本次需要翻譯的 5-8 段日文原文]</span></div>
+
+    <!-- NEW: 實際 AI 輸出示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：AI 使用此 Prompt 的實際輸出格式</div>
+        <div class="example">
+            <div class="example-hd green">AI 的回覆（含 CoT 推理 + 翻譯）</div>
+            <div class="example-bd" style="font-size:0.9rem;">
+                <div class="example-row" style="background:#fff8e1;padding:10px;border-radius:6px;">
+                    <strong>段落 6 推理：</strong>「何ぼーっとしてるの」→ 語尾「の」表示輕微質問/關心，沒有敬語 → 但下文第7段明確提到「リゼット先生が立っていた」→ 說話者為莉潔特老師。雖然老師也可能用輕鬆語氣，但考慮到她在術語表中設定為「禮貌正式」，這裡可能是用稍微親切的口吻對學生說話。
+                </div>
+                <div class="example-row" style="margin-top:8px;">
+                    <strong>翻譯：</strong><br>
+                    「艾德，你在發什麼呆呀？」<br>
+                    聽到背後傳來的聲音回過頭去，莉潔特老師正站在那裡。<br>
+                    「啊，莉潔特老師。抱歉。」<br>
+                    「放學後到教師辦公室來一趟。有重要的事要跟你說。」<br>
+                    莉潔特老師丟下這句話，便匆匆離去了。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tip">
+        <div class="callout-icon">💡</div>
+        <div><strong>記住：</strong>AI 翻譯品質與 prompt 高度相關。它表現不好是因為你的提示詞不好！[4] 不要因為初次結果不佳就放棄。</div>
+    </div>
+</section>
+
+<section class="section" id="s3-3">
+    <div class="section-header">
+        <div class="section-num">3.3</div>
+        <h3>階段三：多模型共識綜合——聚焦「信」</h3>
+    </div>
+    <p>拿到兩份翻譯草稿後，將它們連同原文一起交給最強主力模型進行綜合 [3]。這一步的核心目標是確保<strong>「信」——準確性</strong>。</p>
+
+    <h4>綜合階段 Prompt 範本</h4>
+    <div class="code-block">以下是同一段日文輕小說的原文和兩份不同的中文翻譯草稿。請你：
+
+<span class="st">1.</span> 仔細核對原文，找出兩份草稿中任何<span class="ac">誤譯、漏譯或主語判斷錯誤</span>的地方。
+<span class="st">2.</span> 特別注意對話中的說話者是否正確。
+<span class="st">3.</span> 在兩份草稿中選取更準確的表達，綜合出一個最終版本。
+<span class="st">4.</span> 擬聲擬態詞請用中文自然表達，不要直接音譯。
+<span class="st">5.</span> 請遵守以下術語表：<span class="cm">[術語表]</span>
+
+<span class="lb">【日文原文】：</span><span class="cm">[原文]</span>
+<span class="lb">【翻譯草稿 A】：</span><span class="cm">[模型 A 的翻譯]</span>
+<span class="lb">【翻譯草稿 B】：</span><span class="cm">[模型 B 的翻譯]</span></div>
+
+    <!-- NEW: 完整的綜合實操範例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：多模型共識綜合的完整操作過程</div>
+
+        <div class="example">
+            <div class="example-hd">日文原文</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">原文</span>
+ドカーンという轟音とともに、城壁の一部が崩れ落ちた。<br>
+「くっ……まだだ！」<br>
+ボロボロになりながらも、剣を杖代わりにして立ち上がる。<br>
+「エド！　もう無理しないで！」<br>
+「……うるさい。お前を守るって決めたんだ」
+                </div>
+            </div>
+        </div>
+
+        <div class="diff-container">
+            <div class="diff-block model-a">
+                <div class="diff-hd">草稿 A（模型 Claude）</div>
+                <div class="diff-bd">
+                    伴隨著一聲轟鳴，城牆的一部分崩塌了。<br>
+                    「可惡……<span class="ok">還沒完</span>！」<br>
+                    儘管已經<span class="ok">遍體鱗傷</span>，他仍以劍代杖撐著站了起來。<br>
+                    「艾德！　<span class="err">不要再勉強了</span>！」<br>
+                    「……<span class="ok">吵死了</span>。我已經決定要保護妳了。」
+                </div>
+            </div>
+            <div class="diff-block model-b">
+                <div class="diff-hd">草稿 B（模型 GPT）</div>
+                <div class="diff-bd">
+                    <span class="ok">轟的一聲巨響</span>，城牆的一角應聲崩落。<br>
+                    「嘖……<span class="err">還不行</span>！」<br>
+                    <span class="err">雖然渾身是傷</span>，還是把劍當作拐杖站了起來。<br>
+                    「艾德！　<span class="ok">你別再逞強了</span>！」<br>
+                    「……<span class="err">少囉嗦</span>。我說過要保護你的。」
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow-down">⬇ 綜合模型的分析與輸出 ⬇</div>
+
+        <div class="example">
+            <div class="example-hd green">綜合模型的分析過程</div>
+            <div class="example-bd" style="font-size:0.9rem; background:#f0fff0;">
+                <strong>分析：</strong><br>
+                ① 「ドカーン」→ 草稿 B 的「轟的一聲巨響」比 A 的「一聲轟鳴」更有畫面感和衝擊力，採用 B。<br>
+                ②「まだだ」→ A 譯為「還沒完」，B 譯為「還不行」。原文語境是戰鬥中不認輸，「還沒完」更準確，採用 A。<br>
+                ③「ボロボロ」→ A 的「遍體鱗傷」比 B 的「渾身是傷」更有文學性且精確（ボロボロ包含衣物破損的意象），採用 A。<br>
+                ④「もう無理しないで」→ A 的「不要再勉強了」偏日式直譯，B 的「你別再逞強了」更自然生動，採用 B。<br>
+                ⑤「うるさい」→ A 的「吵死了」和 B 的「少囉嗦」都可以。根據艾德的角色設定（豪爽直白），「少囉嗦」更符合，但語氣稍重。考慮此處艾德是溫柔的逞強，用「吵死了」更顯示嘴硬心軟，採用 A。<br>
+                ⑥ 說話者確認：第2、3、5句→艾德；第4句→蒂亞（根據「エド！」的呼喊確認）。✅ 兩份草稿一致。
+            </div>
+        </div>
+
+        <div class="example">
+            <div class="example-hd green">✅ 綜合最終版本</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag final">綜合</span>
+轟的一聲巨響，城牆的一角應聲崩落。<br>
+「可惡……還沒完！」<br>
+儘管已經遍體鱗傷，他仍以劍代杖，硬撐著站了起來。<br>
+「艾德！　你別再逞強了！」<br>
+「……吵死了。我已經決定要保護妳了。」
+                </div>
+            </div>
+        </div>
+
+        <p><small style="color:#999">可以看到，最終版本從 A 和 B 中各取所長：開頭的聲響和第四句的語氣取自 B，核心用詞和角色語氣取自 A，並做了微調（第三句增加「硬撐著」強化畫面感）。這就是多模型共識的價值。</small></p>
+    </div>
+
+    <div class="warn">
+        <div class="callout-icon">⚠️</div>
+        <div><strong>注意：</strong>綜合模型的品質非常重要 [5]，應選用你能取得的最強模型來執行這個綜合步驟。</div>
+    </div>
+</section>
+
+<section class="section" id="s3-4">
+    <div class="section-header">
+        <div class="section-num">3.4</div>
+        <h3>階段四：潤色——追求「達」與「雅」（導入少樣本提示）</h3>
+    </div>
+    <p>在準確性確認之後，再進行一輪專門的風格潤色。這一步的目標是讓譯文讀起來像「一本中文輕小說」。</p>
+
+    <h4>潤色階段 Prompt 範本（含少樣本提示）</h4>
+    <div class="code-block">請將以下翻譯好的中文文本，以繁體中文輕小說的行文風格進行潤色。
+
+<span class="lb">規則：</span>
+<span class="st">1.</span> 角色對話要符合其性格特徵——[角色A]說話應帶有[特定語氣]。
+<span class="st">2.</span> 戰鬥場面的節奏要明快，不要拖沓。
+<span class="st">3.</span> 擬聲詞和氣氛描寫要生動自然。
+<span class="st">4.</span> 保持原文的分段和斷行結構。請勿改變原意（<span class="ac">避免超譯</span>），只調整表達方式。
+
+<span class="lb">【文風參考範例】：</span>
+
+<span class="kw">範例 1：</span>
+原文：ギリギリで避けた。
+普通翻譯：在極限的距離躲開了。
+完美潤色：千鈞一髮之際，他側身閃過了致命一擊。
+
+<span class="kw">範例 2：</span>
+原文：「……べ、別にあんたのためじゃないんだからね！」
+普通翻譯：「……才、才不是為了你呢！」
+完美潤色：「……才、才不是為了你才這麼做的啦，你別誤會！」
+
+<span class="lb">【需要潤色的文本】：</span>
+<span class="cm">[貼上階段三的綜合結果]</span></div>
+
+    <!-- NEW: 潤色前後對比示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：潤色前後的完整對比</div>
+
+        <div class="example">
+            <div class="example-hd blue">階段三綜合結果（潤色前）</div>
+            <div class="example-bd">
+                <div class="example-row">
+教室裡只剩下夕陽的橘紅色光線。<br>
+蒂亞坐在窗邊的座位上，翻閱著魔法書。<br>
+風從半開的窗戶吹進來，吹動了她的頭髮。<br>
+她似乎完全沒有注意到有人走近。<br>
+「蒂亞，在用功啊。」<br>
+「啊……艾德？什麼時候……」<br>
+蒂亞嚇了一跳，把書緊緊地抱在胸前。
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow-down">⬇ 經過潤色 ⬇</div>
+
+        <div class="example">
+            <div class="example-hd green">潤色後（加入少樣本提示的文風）</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag polish">潤色</span>
+夕陽的橘紅色光暈灑滿了空無一人的教室。<br>
+蒂亞獨自坐在窗邊的座位上，靜靜翻閱著魔法書。<br>
+微風從半掩的窗扉溜了進來，撩起她幾縷髮絲。<br>
+她似乎全然沉浸在書頁中，渾然不覺有人靠近。<br>
+「蒂亞，在用功啊。」<br>
+「呀……艾德？你什麼時候……」<br>
+蒂亞嚇得一怔，下意識將書本緊緊摟在胸前。
+                </div>
+                <div class="example-row" style="margin-top:10px;">
+                    <small style="color:#999"><strong>潤色調整說明：</strong><br>
+                    ①「教室裡只剩下」→「灑滿了空無一人的教室」（更有畫面感）<br>
+                    ②「吹動了她的頭髮」→「撩起她幾縷髮絲」（「撩」字更細膩）<br>
+                    ③「完全沒有注意到」→「全然沉浸在書頁中，渾然不覺」（更優雅）<br>
+                    ④「嚇了一跳」→「嚇得一怔」（更書面化）<br>
+                    ⑤ 蒂亞的語氣加了「呀」（符合溫柔角色的驚訝反應）<br>
+                    ⑥ <strong>原意完全沒有改變</strong>——只調整了表達方式。</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tip">
+        <div class="callout-icon">💡</div>
+        <div><strong>為什麼將潤色與準確性分開處理？</strong>因為如果讓 AI 同時兼顧準確和文風，它往往會為了讓句子讀起來更漂亮而偷偷修改原意（即「超譯」）。分階段處理可以降低這個風險。</div>
+    </div>
+</section>
+
+<!-- ==================== PART 4 ==================== -->
+<div class="part-header">
+    <div class="part-label">Part IV</div>
+    <h2>針對具體場景的專項策略</h2>
+</div>
+
+<section class="section" id="s4-1">
+    <div class="section-header">
+        <div class="section-num">4.1</div>
+        <h3>場景一：密集對話段落</h3>
+    </div>
+    <p>在翻譯對話密集段落時，建議額外加入：「如有無法確定說話者的對話，請在句末標記 <code>[?]</code>。」[6]</p>
+
+    <!-- NEW: 密集對話示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：六人聚餐的密集對話（AI 容易搞混的場景）</div>
+        <div class="example">
+            <div class="example-hd">原文（六句對話，完全沒有標示說話者）</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>
+「はーい！乾杯！」<br>
+「うむ、良い酒じゃ」<br>
+「先輩、もう飲み過ぎですよ？」<br>
+「う、うるさいな……まだ三杯目だし」<br>
+「ふふ、楽しそうですわね」<br>
+「……」
+                </div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd green">AI 使用 CoT 推理後的翻譯</div>
+            <div class="example-bd" style="font-size:0.9rem;">
+                <div class="example-row" style="background:#fff8e1;padding:10px;border-radius:6px;">
+                    <strong>推理：</strong><br>
+                    ①「はーい！乾杯！」→ 活潑開朗的語氣 → 活潑型角色「米娜」<br>
+                    ②「うむ、良い酒じゃ」→「じゃ」是老者語尾 → 長老「格雷爾」<br>
+                    ③「先輩、もう飲み過ぎですよ？」→ 禮貌語「ですよ」+稱對方「先輩」→ 後輩角色「尤里」<br>
+                    ④「う、うるさいな……まだ三杯目だし」→ 被叫「先輩」的人回應，結巴+不耐煩 → 「艾德」<br>
+                    ⑤「ふふ、楽しそうですわね」→「ですわね」大小姐語尾 → 「莉芙」<br>
+                    ⑥「……」→ 沉默 → 寡言的角色「蒂亞」 [?]（不確定，可能是另一角色）
+                </div>
+                <div class="example-row" style="margin-top:10px;">
+                    <strong>翻譯：</strong><br>
+                    米娜：「來——乾杯！」<br>
+                    格雷爾：「嗯，好酒啊。」<br>
+                    尤里：「前輩，你是不是喝太多了？」<br>
+                    艾德：「吵、吵死了……這才第三杯好嗎。」<br>
+                    莉芙：「呵呵，看起來真愉快呢。」<br>
+                    蒂亞：「……」[?]
+                </div>
+            </div>
+        </div>
+        <p><small style="color:#999">AI 在第⑥句標記了 [?]——代表它不確定沉默的人是蒂亞還是其他角色。此處正是人工審閱應優先確認的地方。</small></p>
+    </div>
+</section>
+
+<section class="section" id="s4-2">
+    <div class="section-header">
+        <div class="section-num">4.2</div>
+        <h3>場景二：戰鬥 / 動作場面</h3>
+    </div>
+    <p>輕小說戰鬥場面通常充滿擬聲擬態詞和短促的句式。</p>
+
+    <!-- NEW: 完整戰鬥段落翻譯示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：完整戰鬥段落的翻譯處理</div>
+        <div class="example">
+            <div class="example-hd">原文</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>
+ヒュンッと風を切る音。<br>
+ガキンッ！　剣と剣がぶつかり合い、火花が散る。<br>
+「はぁ……はぁ……」<br>
+ズルズルと後ろに押されていく。足元がぐらつく。<br>
+ドクンと心臓が大きく鳴った。<br>
+——まだ、負けない。
+                </div>
+            </div>
+        </div>
+        <div class="diff-container">
+            <div class="diff-block model-a">
+                <div class="diff-hd">❌ 平淡版（直譯，缺乏節奏感）</div>
+                <div class="diff-bd">
+                    發出切割風的聲音。<br>
+                    鏗！劍和劍碰撞在一起，火花散開了。<br>
+                    「呼……呼……」<br>
+                    慢慢地被推到後面。腳下搖晃了。<br>
+                    心臟大聲地跳了一下。<br>
+                    ——還沒有輸。
+                </div>
+            </div>
+            <div class="diff-block model-final">
+                <div class="diff-hd">✅ 理想版（生動有力的戰鬥文風）</div>
+                <div class="diff-bd">
+                    一道破空之聲劃過耳際。<br>
+                    鏗鏘！雙劍猛然交擊，迸出一串火花。<br>
+                    「呼……呼……」<br>
+                    腳底一寸寸被逼退，重心不住搖晃。<br>
+                    胸腔深處，心臟猛地一跳。<br>
+                    ——我還沒有輸。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🗡️ 戰鬥場面擬聲詞處理策略一覽</div>
+        <p><strong>副詞化：</strong>ガッ → 猛然 ｜ サッ → 倏地 ｜ バッ → 豁然</p>
+        <p><strong>動詞化：</strong>ドキドキ → 心跳加速 ｜ ガタガタ → 顫抖不止</p>
+        <p><strong>慣用語：</strong>ギリギリ → 千鈞一髮 ｜ ハラハラ → 提心吊膽</p>
+        <p><strong>中文擬聲：</strong>ガシャーン → 哐啷 ｜ ドカーン → 轟隆</p>
+    </div>
+</section>
+
+<section class="section" id="s4-3">
+    <div class="section-header">
+        <div class="section-num">4.3</div>
+        <h3>場景三：敬語與角色語氣</h3>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>日文語尾/語體</th><th>角色類型</th><th>中文表達策略</th></tr></thead>
+            <tbody>
+                <tr><td>～ですます體</td><td>禮貌角色、晚輩對前輩</td><td>較文雅的用詞 +「呢」「喔」等柔和語氣詞</td></tr>
+                <tr><td>～だぜ / ～だろ</td><td>陽剛隨性男性</td><td>直白口語化 +「吧」「嘛」「啊」</td></tr>
+                <tr><td>～ですわ / ～ですの</td><td>大小姐 / お嬢様</td><td>「哎呀」開頭 + 得體優雅的句式</td></tr>
+                <tr><td>～じゃ / ～のう</td><td>長者 / 老者</td><td>「啊」「吶」+ 較正式的措辭</td></tr>
+                <tr><td>～にゃ / ～なの</td><td>可愛 / 撒嬌型</td><td>「嘛」「啦」+ 較可愛的用詞</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- NEW: 敬語變化示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：同一角色在不同對象面前的敬語切換</div>
+        <div class="example">
+            <div class="example-hd purple">角色：尤里（對前輩艾德 → 用丁寧語；對後輩米娜 → 用隨意語）</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">對艾德</span>「エド先輩、この任務、一緒に行かせてもらえませんか？」</div>
+                <div class="example-row"><span class="tag good">✅</span>「艾德前輩，這個任務，能不能讓我也一起去呢？」<small style="color:#999">（「呢」體現禮貌請求）</small></div>
+                <div class="example-row" style="margin-top:12px;"><span class="tag jp">對米娜</span>「ミーナ、お前また遅刻だぞ」</div>
+                <div class="example-row"><span class="tag good">✅</span>「米娜，妳又遲到了啊。」<small style="color:#999">（語氣隨意直白，體現前後輩關係的自在感）</small></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="s4-4">
+    <div class="section-header">
+        <div class="section-num">4.4</div>
+        <h3>場景四：文化特有表達</h3>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>日文</th><th>推薦中譯</th><th>避免翻為</th></tr></thead>
+            <tbody>
+                <tr><td>文化祭</td><td>文化祭 / 校慶</td><td>「文化節」（過度簡化）</td></tr>
+                <tr><td>修学旅行</td><td>校外教學旅行</td><td>「修學旅行」（直接搬用）</td></tr>
+                <tr><td>お弁当</td><td>便當</td><td>「盒飯」（視目標讀者而定）</td></tr>
+                <tr><td>花火大会</td><td>煙火大會</td><td>「花火大會」（直接搬用）</td></tr>
+                <tr><td>先輩 / 後輩</td><td>前輩 / 後輩</td><td>「學長學姐」（除非角色間關係明確）</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- NEW: 文化語境完整示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：文化場景的翻譯處理</div>
+        <div class="example">
+            <div class="example-hd">原文（浴衣＋夏祭り＋花火）</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>
+ティアは浴衣姿で現れた。紺色の生地に、白い花の模様が映えていた。<br>
+「え、えっと……似合ってる？」<br>
+遠くで花火が上がり始めた。夏祭りの夜は、まだ始まったばかりだった。
+                </div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd orange">❌ 有問題的翻譯</div>
+            <div class="example-bd">
+                <div class="example-row">蒂亞穿著<span style="color:#c0392b;font-weight:bold">和服</span>出現了。深藍的布料上點綴著白色花朵的圖案。<br>
+「那、那個……<span style="color:#c0392b;font-weight:bold">好看嗎</span>？」<br>
+遠處開始放起<span style="color:#c0392b;font-weight:bold">煙花</span>。<span style="color:#c0392b;font-weight:bold">夏天節日</span>的夜晚才剛剛開始。</div>
+                <div class="example-row"><small style="color:#999">問題：①「浴衣」≠「和服」（浴衣是夏季簡便和服，不能混為一談）②「似合ってる？」的害羞語氣消失了 ③「花火」應翻成更有節日感的詞 ④「夏祭り」被翻成不存在的「夏天節日」</small></div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd green">✅ 正確的翻譯</div>
+            <div class="example-bd">
+                <div class="example-row">蒂亞穿著一襲<strong>浴衣</strong>出現了。藏青色的布料上，白色花紋格外醒目。<br>
+「那、那個……好、好看嗎……？」<br>
+遠方的<strong>煙火</strong>開始一朵朵綻放。<strong>夏日祭典</strong>的夜晚，才剛剛揭開序幕。</div>
+                <div class="example-row"><small style="color:#999">改善：①「浴衣」保留不改（ACG 讀者普遍認知）②保留結巴語氣 ③「煙火綻放」更有意境 ④ 使用術語表中的「夏日祭典」</small></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== PART 5 ==================== -->
+<div class="part-header">
+    <div class="part-label">Part V</div>
+    <h2>品質保障與推薦工具</h2>
+</div>
+
+<section class="section" id="s5-1">
+    <div class="section-header">
+        <div class="section-num">5.1</div>
+        <h3>人工審閱的重點區域</h3>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>優先級</th><th>段落類型</th><th>原因</th></tr></thead>
+            <tbody>
+                <tr><td>🔴 最高</td><td>兩份 AI 草稿分歧最大的段落</td><td>分歧意味著該段確實存在歧義或難度</td></tr>
+                <tr><td>🔴 最高</td><td>對話密集且沒有標注說話者的段落</td><td>主語誤判高風險區</td></tr>
+                <tr><td>🟡 高</td><td>包含雙關語、諺語或文化典故的段落</td><td>AI 可能無法理解言外之意</td></tr>
+                <tr><td>🟡 高</td><td>關鍵劇情轉折點</td><td>此處的錯誤代價最高</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- NEW: 草稿分歧示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：兩份草稿分歧巨大 → 必須人工審閱</div>
+        <div class="example">
+            <div class="example-hd">原文（含雙關語）</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">日文</span>「お前の剣は……甘いな」</div>
+            </div>
+        </div>
+        <div class="diff-container">
+            <div class="diff-block model-a">
+                <div class="diff-hd">草稿 A</div>
+                <div class="diff-bd">「你的劍……<span class="err">太甜了</span>。」<br><small>（字面直譯，完全錯誤）</small></div>
+            </div>
+            <div class="diff-block model-b">
+                <div class="diff-hd">草稿 B</div>
+                <div class="diff-bd">「你的劍……<span class="ok">太天真了</span>。」<br><small>（理解了「甘い」在戰鬥語境中的含義）</small></div>
+            </div>
+        </div>
+        <p><small style="color:#999">「甘い」既有「甜」也有「天真、不夠狠」的意思。兩份草稿翻譯截然不同時，就是需要人工介入的信號。正確答案取決於語境——這裡是戰鬥場面中對對手劍法的評價，應取「太嫩了」或「太天真了」的含義。</small></p>
+    </div>
+
+    <div class="warn">
+        <div class="callout-icon">⚠️</div>
+        <div>「AI翻譯常常會有整段全錯的翻譯，不小心翻錯關鍵劇情」[6]。多模型共識流程可以大幅降低這類風險，但在劇情關鍵點仍建議人工把關。</div>
+    </div>
+</section>
+
+<section class="section" id="s5-2">
+    <div class="section-header">
+        <div class="section-num">5.2</div>
+        <h3>翻譯記憶的累積</h3>
+    </div>
+    <p>隨著翻譯一部作品的推進，應持續更新 JSON 術語表。新出現的角色名、地名、技能名等應即時加入 [1]。每一章的修正都應回饋到下一章的術語表和 Prompt 中，形成正向循環。</p>
+
+    <!-- NEW: 術語表迭代示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：術語表隨章節推進而擴充</div>
+        <div class="diff-container">
+            <div class="diff-block model-a">
+                <div class="diff-hd">第 1 章的術語表（3 個角色）</div>
+                <div class="diff-bd" style="font-size:0.85rem;">
+角色：蒂亞、艾德、莉潔特老師<br>
+地名：魔導學院<br>
+技能：（無）
+                </div>
+            </div>
+            <div class="diff-block model-final">
+                <div class="diff-hd">第 5 章的術語表（已擴充）</div>
+                <div class="diff-bd" style="font-size:0.85rem;">
+角色：蒂亞、艾德、莉潔特老師、<span class="ok">格雷爾長老、米娜、尤里、莉芙</span><br>
+地名：魔導學院、<span class="ok">黑霧森林、王都賽爾加</span><br>
+技能：<span class="ok">聖光護盾、闇影步、治癒之雨</span><br>
+文化詞修正：<span class="ok">第3章發現「殿下」比「大人」更適合該作品的敬稱風格</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="s5-3">
+    <div class="section-header">
+        <div class="section-num">5.3</div>
+        <h3>依需求選擇的推薦工具</h3>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>使用場景</th><th>推薦工具</th><th>特點</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td><strong>網頁端追連載</strong><br>（輕度讀者）</td>
+                    <td>Immersive Translate<br>（沉浸式翻譯）</td>
+                    <td>瀏覽器擴充套件；整合超過 20 種 AI 翻譯引擎 [2]；適合線上閱讀「小說家になろう」等網站</td>
+                </tr>
+                <tr>
+                    <td><strong>批量處理 EPUB/TXT</strong><br>（自動化需求）</td>
+                    <td>LinguaGacha 或 AiNiee</td>
+                    <td>LinguaGacha 速度極快 [10]；AiNiee 支持角色介紹、背景設定等提示詞調整 [1]</td>
+                </tr>
+                <tr>
+                    <td><strong>本地部署</strong><br>（重視隱私與成本）</td>
+                    <td>SakuraLLM</td>
+                    <td>專門適配輕小說/Galgame 的日中翻譯大模型 [3]；支持術語表</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="tip">
+        <div class="callout-icon">💡</div>
+        <div><strong>整合建議：</strong>用這些工具生成第一份草稿，再用另一個 AI 模型生成第二份草稿，最後按照本指南的多模型共識流程進行綜合。</div>
+    </div>
+</section>
+
+<!-- ==================== PART 6 ==================== -->
+<div class="part-header">
+    <div class="part-label">Part VI</div>
+    <h2>進階技術（選讀）</h2>
+</div>
+<p>以下兩種技術適合處理數十萬字的超長篇巨作。對於一般需求，第三到第五部分的基礎工作流已經足夠。</p>
+
+<section class="section" id="s6-1">
+    <div class="section-header">
+        <div class="section-num">6.1</div>
+        <h3>進階方法一：Agentic Translation（AI 代理反思工作流）</h3>
+    </div>
+    <p>由吳恩達（Andrew Ng）等人開源的翻譯架構。步驟：提示 LLM 翻譯 → 讓 LLM 反思並提出改進建議 → 利用建議改進翻譯 [1]。</p>
+
+    <!-- NEW: Agentic 示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：Agentic 反思的一輪完整迭代</div>
+        <div class="example">
+            <div class="example-hd blue">第一步：初始翻譯</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag jp">原文</span>「私は……あなたの敵ではありません。信じてください」</div>
+                <div class="example-row"><span class="tag cn">初譯</span>「我……不是你的敵人。請相信我。」</div>
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd orange">第二步：AI 自我反思（批判）</div>
+            <div class="example-bd" style="font-size:0.9rem;">
+                <strong>反思意見：</strong><br>
+                ① 翻譯基本準確，但「信じてください」帶有懇求的語氣，目前的「請相信我」過於平淡，缺乏情感張力。<br>
+                ② 省略號的位置暗示角色有所猶豫或痛苦，可以在中文中加強這種遲疑感。<br>
+                ③ 根據角色設定（前敵方陣營的少女），此處應帶有一定的脆弱和真誠感。
+            </div>
+        </div>
+        <div class="example">
+            <div class="example-hd green">第三步：根據反思修正</div>
+            <div class="example-bd">
+                <div class="example-row"><span class="tag final">修正</span>「我……並不是你的敵人。求求你，請相信我。」</div>
+                <div class="example-row"><small style="color:#999">改善：「並不是」比「不是」多了一層強調；加入「求求你」還原了「ください」的懇求感。</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🔄 與「多模型共識」的互補關係</div>
+        <p><strong>多模型共識</strong>用「多樣性」（不同模型的不同強項）；<strong>Agentic 反思</strong>用「迭代」（同一模型的自我改進）。兩者可以疊加使用 [1][9]。</p>
+    </div>
+
+    <div class="tip">
+        <div class="callout-icon">💡</div>
+        <div><strong>實操建議：</strong>每多一輪迭代就多一倍成本和時間，建議只在重要章節或品質不滿意時才啟用。</div>
+    </div>
+</section>
+
+<section class="section" id="s6-2">
+    <div class="section-header">
+        <div class="section-num">6.2</div>
+        <h3>進階方法二：RAG（檢索增強生成）與動態翻譯記憶庫</h3>
+    </div>
+    <p>在翻譯數十萬字的超長篇小說時，單靠 Prompt 塞入術語表會遇到 Token 上限問題。RAG 結合了資訊檢索和自然語言生成的優勢，利用向量資料庫來提升生成內容的相關性 [5]。</p>
+
+    <!-- NEW: RAG 示例 -->
+    <div class="step-demo">
+        <div class="step-demo-title">📝 示例：RAG 如何確保第 20 卷與第 1 卷的一致性</div>
+        <div class="example">
+            <div class="example-hd blue">場景：第 20 卷出現了與第 2 卷相似的情節</div>
+            <div class="example-bd" style="font-size:0.9rem;">
+                <div class="example-row"><span class="tag jp">第 20 卷原文</span>ティアはあの時と同じように、静かに微笑んだ。<br>「——大丈夫。私はここにいるから」</div>
+                <div class="example-row" style="margin-top:8px;"><span class="tag ref">RAG 自動檢索</span>從向量資料庫中找到了第 2 卷第 3 章的歷史翻譯：</div>
+                <div class="example-row" style="background:#f5f5f5;padding:10px;border-radius:6px;">
+                    <small>第 2 卷第 3 章（已校對的完美翻譯）：<br>
+                    蒂亞靜靜地露出微笑，輕聲說道：「——沒事的。我會一直在你身邊喔。」</small>
+                </div>
+                <div class="example-row" style="margin-top:8px;"><span class="tag final">結果</span>AI 看到歷史翻譯後，能保持：① 蒂亞的語氣風格（「喔」結尾）② 「大丈夫」翻成「沒事的」（而非第 20 卷突然變成「沒關係」）③ 類似場景的情感氛圍保持一致。</div>
+            </div>
+        </div>
+    </div>
+
+    <p>RAG 系統可使用 Chroma、Qdrant、Milvus 或 pgvector 等開源向量資料庫來構建，並整合 LangChain 或 LlamaIndex 等框架 [1]。</p>
+
+    <div class="tip">
+        <div class="callout-icon">💡</div>
+        <div><strong>實操建議：</strong>RAG 門檻較高，需要一定的程式設計能力。對於大多數愛好者來說，手動維護 JSON 術語表已經能滿足需求。RAG 更適合翻譯超長篇（20 卷以上）且有技術能力的使用者。</div>
+    </div>
+</section>
+
+<!-- ==================== PART 7 ==================== -->
+<div class="part-header" id="s7">
+    <div class="part-label">Summary</div>
+    <h2>完整工作流程一覽與結語</h2>
+</div>
+
+<h3>完整七步流程</h3>
+
+<div class="workflow-step">
+    <div class="ws-num">①</div>
+    <div class="ws-content"><strong>準備期</strong> → 閱讀原文前幾章，建立 <strong>JSON 格式</strong>的角色名對照表、世界觀術語表、角色語氣描述、文化詞條表。</div>
+</div>
+<div class="workflow-step">
+    <div class="ws-num">②</div>
+    <div class="ws-content"><strong>生成期</strong> → 利用整合了<strong>滑動窗口</strong>與<strong>思維鏈</strong>的 Prompt，用至少兩個不同的 AI 模型分別翻譯同一段原文。</div>
+</div>
+<div class="workflow-step">
+    <div class="ws-num">③</div>
+    <div class="ws-content"><strong>綜合期</strong> → 將兩份草稿 + 原文交給最強的主力模型進行共識綜合。此階段聚焦<strong>「信」</strong>。</div>
+</div>
+<div class="workflow-step">
+    <div class="ws-num">④</div>
+    <div class="ws-content"><strong>潤色期</strong> → 提供<strong>少樣本提示</strong>，專門針對「達」和「雅」進行文風潤色。</div>
+</div>
+<div class="workflow-step">
+    <div class="ws-num">⑤</div>
+    <div class="ws-content"><strong>審閱期</strong> → 人工重點檢查高風險段落：對話密集段、草稿分歧段、文化典故段、關鍵劇情段。</div>
+</div>
+<div class="workflow-step">
+    <div class="ws-num">⑥</div>
+    <div class="ws-content"><strong>累積期</strong> → 更新 JSON 術語表，將本章的修正回饋到下一章的翻譯 Prompt 中。</div>
+</div>
+<div class="workflow-step">
+    <div class="ws-num">⑦</div>
+    <div class="ws-content"><strong>加分項（可選）</strong> → 對重要章節啟用 <strong>Agentic 反思</strong>。</div>
+</div>
+
+<div class="sep">◆ ◆ ◆</div>
+
+<div class="card success">
+    <div class="card-title">✅ 結語</div>
+    <p>這套流程的本質，是用<strong>「信達雅」的品質維度</strong>作為分階段處理的指引，用<strong>「多模型共識」</strong>來彌補任何單一 AI 的盲區，用<strong>「思維鏈」和「少樣本提示」</strong>來精準解決日文輕小說的獨特挑戰，並為超長篇作品提供 <strong>Agentic 反思</strong>和 <strong>RAG</strong> 兩條進階路線。</p>
+    <p>它不會完全取代精通日文的人工翻譯的精細度——「有些情境下就是會有訊息耗損，甚至可能你根本找不到夠好的詞翻譯」[6]，這是翻譯本身的根本限制。但對於希望以合理的時間成本獲得遠超「機翻味」品質的讀者或譯者來說，這套系統化的方法可以在效率和品質之間取得一個實用的平衡點。</p>
+</div>
+
+<section class="section" id="refs">
+    <div class="section-header">
+        <div class="section-num">※</div>
+        <h3>參考來源</h3>
+    </div>
+    <ol class="ref-list">
+        <li>[1] GitHub — NEKOparapa/AiNiee；GitHub — andrewyng/translation-agent；Adaptive Few-shot Prompting for Machine Translation (AAAI 2025)；RAG vector database — Milvus / ObjectBox</li>
+        <li>[2] 信達雅 — 維基百科；Chain-of-Thought Reasoning Improves Context-Aware Translation；Immersive Translate 官方網站</li>
+        <li>[3] Multilingual KokoroChat: A Multi-LLM Ensemble Translation Method；GitHub — SakuraLLM/SakuraLLM</li>
+        <li>[4] AI 翻譯解鎖——日文網路小說無障礙閱讀體驗</li>
+        <li>[5] Nuenki: The more LLMs think, the worse they translate；Few-Shot Prompting 相關研究；RAG 向量資料庫技術文獻</li>
+        <li>[6] PTT C_Chat：現在AI翻譯長篇日文輕小說已經這麼強喔</li>
+        <li>[7] 日語擬態語和擬聲語 — 維基百科；Few-Shot Prompting Guide</li>
+        <li>[8] 漫畫常出現的「擬聲擬態語」是什麼？— MATCHA；PromptHub: The Few Shot Prompting Guide</li>
+        <li>[9] 繼 AI 翻譯漫畫，日本小學館將推出 AI 翻譯輕小說 App — TAICCA；AI Pioneer Says 'Agentic Machine Translation' Has 'Huge...'</li>
+        <li>[10] GitHub — neavo/LinguaGacha；Chain-of-Thought Translation: Reasoning Through Language</li>
+    </ol>
+</section>
+
+</main>
+
+<footer class="footer">
+    <p>如何製作準確順暢的日文輕小說中文翻譯：完整指南</p>
+    <p>2026 年 4 月版 · 本指南僅供學習交流使用</p>
+</footer>
+
+<a href="#" class="back-top show" id="backTop">↑</a>
+
+<script>
+    const backTop = document.getElementById('backTop');
+    window.addEventListener('scroll', () => {
+        backTop.classList.toggle('show', window.scrollY > 500);
+    });
+    function downloadHTML() {
+        const clone = document.documentElement.cloneNode(true);
+        const dlBar = clone.querySelector('.download-bar');
+        if (dlBar) dlBar.remove();
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '日文輕小說中文翻譯完整指南.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+
+
+</body></html>
