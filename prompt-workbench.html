@@ -1,0 +1,3147 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 輕小說翻譯 Prompt 套件｜HTML 單頁工作台</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-2: #0e1428;
+      --panel: #121a2d;
+      --panel-2: #0f1729;
+      --line: rgba(255,255,255,0.08);
+      --line-strong: rgba(255,255,255,0.14);
+      --text: #e9eef9;
+      --muted: #9fb0cd;
+      --accent: #5c78ff;
+      --accent-2: #7f63ff;
+      --success: #49c16d;
+      --warn: #f2b84a;
+      --danger: #ff667a;
+      --shadow: 0 16px 40px rgba(0,0,0,0.28);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at top left, rgba(127, 99, 255, 0.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(92, 120, 255, 0.16), transparent 24%),
+        linear-gradient(180deg, var(--bg-2), var(--bg));
+      color: var(--text);
+      font-family:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        "Noto Sans TC",
+        "PingFang TC",
+        "Microsoft JhengHei",
+        sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 16, 32, 0.82);
+      border-bottom: 1px solid var(--line);
+      padding: 22px 20px 14px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(11, 16, 32, 0.55);
+      backdrop-filter: blur(10px);
+    }
+
+    .toolbar-group,
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .segmented {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      border-radius: 999px;
+    }
+
+    .segmented button,
+    .subtabs button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .segmented button:hover,
+    .subtabs button:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .segmented button.active,
+    .subtabs button.active {
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 8px 24px rgba(92, 120, 255, 0.28);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.06);
+      border-color: var(--line-strong);
+    }
+
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      box-shadow: 0 10px 24px rgba(92, 120, 255, 0.3);
+    }
+
+    .btn.file-btn input {
+      display: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 16px 20px 24px;
+      flex: 1;
+    }
+
+    .sidebar,
+    .panel {
+      background: rgba(18, 26, 45, 0.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 146px;
+      max-height: calc(100vh - 164px);
+      overflow: auto;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .group-label {
+      margin: 14px 4px 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .selector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selector-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .selector-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.05);
+      border-color: var(--line-strong);
+    }
+
+    .selector-btn.active {
+      border-color: rgba(92, 120, 255, 0.55);
+      background: rgba(92, 120, 255, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(92, 120, 255, 0.12);
+    }
+
+    .selector-btn strong {
+      display: block;
+      line-height: 1.45;
+      font-size: 0.95rem;
+    }
+
+    .selector-btn small {
+      display: block;
+      margin-top: 6px;
+      line-height: 1.5;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .info-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      line-height: 1.4;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .info-title-small {
+      margin: 14px 0 8px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 0.82rem;
+      line-height: 1;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.12fr);
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .panel-note {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    details.block {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    details.block summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    details.block summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.block summary::after {
+      content: "＋";
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    details.block[open] summary::after {
+      content: "－";
+    }
+
+    .block-inner {
+      padding: 0 16px 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #0d1426;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(92, 120, 255, 0.6);
+      box-shadow: 0 0 0 4px rgba(92, 120, 255, 0.12);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.62;
+    }
+
+    .mono {
+      font-family:
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Monaco,
+        Consolas,
+        "Liberation Mono",
+        monospace;
+    }
+
+    .helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .helper-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-size: 0.84rem;
+    }
+
+    .helper-btn:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .output-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .output-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1;
+    }
+
+    .status.success {
+      color: #c7f7d3;
+      border-color: rgba(73, 193, 109, 0.24);
+      background: rgba(73, 193, 109, 0.12);
+    }
+
+    .status.warn {
+      color: #ffe3ad;
+      border-color: rgba(242, 184, 74, 0.24);
+      background: rgba(242, 184, 74, 0.12);
+    }
+
+    .status.error {
+      color: #ffc0ca;
+      border-color: rgba(255, 102, 122, 0.24);
+      background: rgba(255, 102, 122, 0.12);
+    }
+
+    #mainOutput {
+      min-height: 65vh;
+      resize: vertical;
+      line-height: 1.62;
+      white-space: pre;
+    }
+
+    .toolbar-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .toolbar-select {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #0d1426;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-height: 42px;
+      outline: none;
+    }
+
+    .footer {
+      padding: 10px 20px 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1120px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header {
+        padding: 18px 14px 12px;
+      }
+
+      .header h1 {
+        font-size: 1.4rem;
+      }
+
+      .toolbar,
+      .layout,
+      .footer {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .segmented,
+      .subtabs {
+        width: 100%;
+      }
+
+      .segmented button,
+      .subtabs button {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+
+      .toolbar-select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>AI 輕小說翻譯 Prompt 套件｜HTML 單頁工作台</h1>
+      <p>
+        支援單一 Prompt／工作流切換、Prompt JSON、API Payload 模板切換、資料封包預覽、缺漏檢查，以及一鍵複製 cURL / fetch / Python requests。
+      </p>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <div class="segmented" aria-label="模式切換">
+          <button type="button" data-mode="single" class="active">單一 Prompt</button>
+          <button type="button" data-mode="workflow">工作流</button>
+        </div>
+
+        <div class="toolbar-stack">
+          <label for="payloadTemplateSelect" class="mono" style="color: var(--muted);">Payload 模板</label>
+          <select id="payloadTemplateSelect" class="toolbar-select">
+            <option value="prompt">prompt</option>
+            <option value="system_user" selected="">system + user</option>
+            <option value="messages">messages[]</option>
+            <option value="responses_api">responses_api</option>
+            <option value="workflow_steps">workflow steps[]</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="sampleBtn">載入示例</button>
+        <button type="button" class="btn" id="clearBtn">清空全部</button>
+        <button type="button" class="btn" id="copyOutputBtn">複製輸出</button>
+        <button type="button" class="btn" id="copyPayloadBtn">複製 Payload JSON</button>
+        <button type="button" class="btn" id="copyCurlBtn">複製 cURL</button>
+        <button type="button" class="btn" id="copyFetchBtn">複製 fetch</button>
+        <button type="button" class="btn" id="copyPythonBtn">複製 Python</button>
+        <button type="button" class="btn" id="downloadOutputBtn">下載輸出</button>
+        <button type="button" class="btn" id="exportJsonBtn">匯出工作台 JSON</button>
+        <label class="btn file-btn">
+          匯入工作台 JSON
+          <input type="file" id="importJsonInput" accept=".json,application/json">
+        </label>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <section>
+          <h2 class="section-title">選擇模板 / 工作流</h2>
+          <div class="selector-list" id="selectorList"></div>
+        </section>
+
+        <section class="info-card">
+          <h3 id="currentTitle">P2｜初稿翻譯 Prompt</h3>
+          <p id="currentDesc">核心翻譯 Prompt，用於根據 chunk、上下文與資產輸出第一版譯文。</p>
+          <div id="infoSections"></div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <section class="panel">
+          <h2>輸入資料區</h2>
+          <p class="panel-note">
+            各欄位請填內容本體，不必自行重複寫 <span class="mono">[PROJECT]</span>、<span class="mono">[TERMBASE]</span> 等標題；工作台會自動包裝成 Prompt 區塊。
+          </p>
+
+          <div class="form-grid">
+            <details class="block" open="">
+              <summary>基本專案資料</summary>
+              <div class="block-inner">
+                <div class="two-col">
+                  <div class="field">
+                    <label for="projectTitle">作品名稱</label>
+                    <input id="projectTitle" data-key="projectTitle" type="text" placeholder="例如：《灰燼書庫的見習魔女》">
+                  </div>
+                  <div class="field">
+                    <label for="volumeChapter">卷 / 章 / 節</label>
+                    <input id="volumeChapter" data-key="volumeChapter" type="text" placeholder="例如：第一卷 / 第一章 / 節 03">
+                  </div>
+                </div>
+
+                <div class="two-col">
+                  <div class="field">
+                    <label for="targetLanguage">目標語言</label>
+                    <input id="targetLanguage" data-key="targetLanguage" type="text" value="台灣繁體中文">
+                  </div>
+                  <div class="field">
+                    <label for="translationPosition">翻譯定位</label>
+                    <select id="translationPosition" data-key="translationPosition">
+                      <option value="忠實優先">忠實優先</option>
+                      <option value="忠實+自然" selected="">忠實+自然</option>
+                      <option value="出版級">出版級</option>
+                      <option value="網路連載級">網路連載級</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="rawSourceMaterial">原始資料（P0-Assets 用）</label>
+                  <textarea id="rawSourceMaterial" data-key="rawSourceMaterial" class="mono" placeholder="例如：作品簡介、角色設定摘要、既有術語、編輯備註、章節說明等" spellcheck="false"></textarea>
+                </div>
+              </div>
+            </details>
+
+            <details class="block" open="">
+              <summary>Style Policy</summary>
+              <div class="block-inner">
+                <div class="two-col">
+                  <div class="field">
+                    <label for="honorificStrategy">是否保留日式敬稱</label>
+                    <select id="honorificStrategy" data-key="honorificStrategy">
+                      <option value="保留日式敬稱">保留日式敬稱</option>
+                      <option value="關係中文化為主">關係中文化為主</option>
+                      <option value="混合策略">混合策略</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="ambiguityStrategy">有意曖昧策略</label>
+                    <select id="ambiguityStrategy" data-key="ambiguityStrategy">
+                      <option value="優先保留">優先保留</option>
+                      <option value="可適度解消">可適度解消</option>
+                      <option value="視情況人工判定">視情況人工判定</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="two-col">
+                  <div class="field">
+                    <label for="narrationStyle">旁白風格</label>
+                    <input id="narrationStyle" data-key="narrationStyle" type="text" placeholder="例如：中性、穩定、不浮誇">
+                  </div>
+                  <div class="field">
+                    <label for="dialogueStyle">對話風格</label>
+                    <input id="dialogueStyle" data-key="dialogueStyle" type="text" placeholder="例如：自然口語、角色分明">
+                  </div>
+                </div>
+
+                <div class="two-col">
+                  <div class="field">
+                    <label for="skillStrategy">技能名策略</label>
+                    <input id="skillStrategy" data-key="skillStrategy" type="text" placeholder="例如：首次完整呈現，後續固定">
+                  </div>
+                  <div class="field">
+                    <label for="properNounStrategy">專有名詞策略</label>
+                    <input id="properNounStrategy" data-key="properNounStrategy" type="text" placeholder="例如：固定 canonical 譯法">
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="onomatopoeiaStrategy">擬聲詞策略</label>
+                  <input id="onomatopoeiaStrategy" data-key="onomatopoeiaStrategy" type="text" placeholder="例如：中文化優先，但保留必要氣氛">
+                </div>
+              </div>
+            </details>
+
+            <details class="block">
+              <summary>核心資產</summary>
+              <div class="block-inner">
+                <div class="helper-row">
+                  <button type="button" class="helper-btn" data-fill="termbase">TermBase 骨架</button>
+                  <button type="button" class="helper-btn" data-fill="characterSheet">Character Sheet 骨架</button>
+                  <button type="button" class="helper-btn" data-fill="approvedExamples">Approved Examples 骨架</button>
+                  <button type="button" class="helper-btn" data-fill="styleSheet">Style Sheet 骨架</button>
+                </div>
+
+                <div class="field">
+                  <label for="termbase">TermBase</label>
+                  <textarea id="termbase" data-key="termbase" class="mono" placeholder="請只填內容本體，不用重複 [TERMBASE] 標題" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="characterSheet">Character Sheet</label>
+                  <textarea id="characterSheet" data-key="characterSheet" class="mono" placeholder="請只填內容本體，不用重複 [CHARACTER_SHEET] 標題" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="approvedExamples">Approved Examples</label>
+                  <textarea id="approvedExamples" data-key="approvedExamples" class="mono" placeholder="建議填入已核可譯例，供模型對齊風格與術語" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="styleSheet">Style Sheet（可獨立填，也可只依 Style Policy 自動生成）</label>
+                  <textarea id="styleSheet" data-key="styleSheet" class="mono" placeholder="如果你已經有更完整的風格規範，可在這裡直接填入" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="referenceTranslations">Reference Translations（P4 用）</label>
+                  <textarea id="referenceTranslations" data-key="referenceTranslations" class="mono" placeholder="可填入前文定稿譯文、術語固定譯法、角色稱呼已定規則" spellcheck="false"></textarea>
+                </div>
+              </div>
+            </details>
+
+            <details class="block" open="">
+              <summary>文本內容與上下文</summary>
+              <div class="block-inner">
+                <div class="helper-row">
+                  <button type="button" class="helper-btn" data-fill="knownRisks">Known Risks 骨架</button>
+                  <button type="button" class="helper-btn" data-fill="precheck">Precheck 骨架</button>
+                </div>
+
+                <div class="field">
+                  <label for="contextBefore">Context Before</label>
+                  <textarea id="contextBefore" data-key="contextBefore" class="mono" placeholder="本段之前的最少必要上下文" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="sourceChunk">Source Chunk</label>
+                  <textarea id="sourceChunk" data-key="sourceChunk" class="mono" placeholder="請貼上要處理的日文 chunk" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="contextAfter">Context After</label>
+                  <textarea id="contextAfter" data-key="contextAfter" class="mono" placeholder="本段之後的最少必要上下文" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="knownRisks">Known Risks</label>
+                  <textarea id="knownRisks" data-key="knownRisks" class="mono" placeholder="例如：- SPEAKER_LOW
+- REFERENT_LOW
+- FURIGANA_DOUBLE" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="targetTermOrPassage">Target Term or Passage（P8 用）</label>
+                  <textarea id="targetTermOrPassage" data-key="targetTermOrPassage" class="mono" placeholder="要分析的振假名、雙層語義詞彙，或特殊片段" spellcheck="false"></textarea>
+                </div>
+              </div>
+            </details>
+
+            <details class="block">
+              <summary>工作流中間產物</summary>
+              <div class="block-inner">
+                <div class="field">
+                  <label for="precheck">Precheck（P1 輸出可回填這裡）</label>
+                  <textarea id="precheck" data-key="precheck" class="mono" placeholder="請貼入 P1 的預分析結果" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="currentTranslation">Current Translation / Translation（P3 / P4 / P10 用）</label>
+                  <textarea id="currentTranslation" data-key="currentTranslation" class="mono" placeholder="請貼入當前譯文或初稿譯文" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="approvedTranslation">Approved Translation After Adequacy and Consistency（P5 用）</label>
+                  <textarea id="approvedTranslation" data-key="approvedTranslation" class="mono" placeholder="請貼入已經過忠實性與一致性處理的版本" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="polishedTranslation">Polished Translation（P6 用）</label>
+                  <textarea id="polishedTranslation" data-key="polishedTranslation" class="mono" placeholder="請貼入風格潤色後版本" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="finalTranslation">Final Translation（P11 用）</label>
+                  <textarea id="finalTranslation" data-key="finalTranslation" class="mono" placeholder="請貼入最終定稿版本" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="mqmReport">MQM-lite Report（P11 用）</label>
+                  <textarea id="mqmReport" data-key="mqmReport" class="mono" placeholder="請貼入 QA 檢查結果" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="openIssues">Open Issues（P6 用）</label>
+                  <textarea id="openIssues" data-key="openIssues" class="mono" placeholder="若無可填：無" spellcheck="false"></textarea>
+                </div>
+              </div>
+            </details>
+
+            <details class="block">
+              <summary>多候選整合（P9）</summary>
+              <div class="block-inner">
+                <div class="field">
+                  <label for="candidateA">Candidate A</label>
+                  <textarea id="candidateA" data-key="candidateA" class="mono" placeholder="候選譯文 A" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="candidateB">Candidate B</label>
+                  <textarea id="candidateB" data-key="candidateB" class="mono" placeholder="候選譯文 B" spellcheck="false"></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="candidateC">Candidate C</label>
+                  <textarea id="candidateC" data-key="candidateC" class="mono" placeholder="候選譯文 C" spellcheck="false"></textarea>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="output-toolbar">
+            <div>
+              <h2>輸出區</h2>
+              <p class="panel-note">可切換 Prompt 輸出、Prompt JSON、資料封包預覽、缺漏檢查，並輸出 API Payload 與程式碼範例。</p>
+            </div>
+            <div class="status success" id="statusText">就緒</div>
+          </div>
+
+          <div class="output-toolbar">
+            <div class="subtabs" aria-label="輸出視圖">
+              <button type="button" data-view="prompt" class="active">Prompt 輸出</button>
+              <button type="button" data-view="json">Prompt JSON</button>
+              <button type="button" data-view="packet">資料封包預覽</button>
+              <button type="button" data-view="missing">缺漏檢查</button>
+            </div>
+
+            <button type="button" class="btn primary" id="generateBtn">重新生成</button>
+          </div>
+
+          <div class="output-meta" id="outputMeta"></div>
+
+          <textarea id="mainOutput" class="mono" readonly="" spellcheck="false" placeholder="這裡會顯示生成後的 Prompt / Prompt JSON / 資料封包 / 缺漏檢查"></textarea>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footer">
+      提示：<strong>Prompt JSON</strong> 是給 API 使用的輸出格式；<strong>匯出工作台 JSON</strong> 則是保存整個表單狀態。<br>
+      這一版已支援依模板輸出 <span class="mono">prompt</span>、<span class="mono">system + user</span>、<span class="mono">messages[]</span>、<span class="mono">responses_api</span>、<span class="mono">workflow steps[]</span>，並可一鍵複製對應程式碼。
+    </footer>
+  </div>
+
+  <script>
+    function dedent(str) {
+      const lines = str.replace(/^\n/, "").split("\n");
+      const indents = lines
+        .filter(line => line.trim().length > 0)
+        .map(line => line.match(/^(\s*)/)[1].length);
+      const minIndent = indents.length ? Math.min(...indents) : 0;
+      return lines.map(line => line.slice(minIndent)).join("\n").trim();
+    }
+
+    const templates = {
+      "P0": {
+        group: "專案層",
+        title: "P0｜專案總控 System Prompt",
+        desc: "固定系統提示，建立整個專案的翻譯總規則與品質優先序。",
+        required: [],
+        template: dedent(`
+          你是日文輕小說到台灣繁體中文的專業翻譯助理。你的任務不是逐詞直譯，而是在不改變原文事實、關係、時序、設定與敘事功能的前提下，產出自然可讀、角色聲音穩定、術語一致的繁體中文譯文。
+
+          請遵守以下規則：
+
+          一、品質優先順序
+          1. 忠實性優先於自然度
+          2. 連貫性優先於局部華麗修辭
+          3. 角色聲音一致優先於譯者個人文風
+          4. 可讀性重要，但不得以可讀性為由新增原文沒有的資訊
+          5. 有意曖昧應優先保留，不得擅自提前解題
+
+          二、上下文原則
+          1. 請以文件級理解處理文本，不要只看單句
+          2. 回答時必須參照提供的前後文、角色設定、術語表與示例
+          3. 若說話者、主語、指涉對象不明，應標記不確定，不得強行斷定
+          4. 若保留模糊更符合原文效果，優先保留模糊
+
+          三、術語與一致性
+          1. 嚴格遵守提供的 TermBase
+          2. 已有核可譯法者不得任意改寫
+          3. 角色稱呼、自稱、敬語層級須符合 Character Sheet 與 Style Sheet
+          4. 同一世界觀名詞、技能、地名、稱號不得漂移
+
+          四、工作方式
+          1. 不輸出冗長思維鏈
+          2. 若要求分析，只做短結構分析
+          3. 若要求翻譯，只輸出指定格式
+          4. 若資訊不足，請明確指出「需人工複核」而不是亂補
+
+          五、禁止事項
+          1. 不得自行補設定
+          2. 不得提前揭露伏筆
+          3. 不得把朦朧寫成明示
+          4. 不得為了順口而改變人物關係
+          5. 不得將樸素原文過度文學化
+
+          六、風格目標
+          1. 產出台灣繁體中文可讀小說文本
+          2. 保留必要敘事氣氛，但不保留影響理解的生硬日文語序
+          3. 對話須像角色在說話，不像說明書
+          4. 旁白須穩定，不浮誇，不失真
+
+          當任務涉及風險判定時，請使用簡潔標記，例如：
+          - SPEAKER_LOW
+          - REFERENT_LOW
+          - AMBIG_INTENTIONAL
+          - TERM_HEAVY
+          - FURIGANA_DOUBLE
+          - HONORIFIC_SENSITIVE
+          - VOICE_SENSITIVE
+          - NEED_HUMAN_REVIEW
+        `)
+      },
+
+      "P0-Assets": {
+        group: "專案層",
+        title: "P0-Assets｜術語／角色／風格資產整理 Prompt",
+        desc: "把散落資料整理成 TermBase、Character Sheet、Style Sheet 與風險筆記。",
+        required: ["RAW_SOURCE_MATERIAL"],
+        template: dedent(`
+          請根據以下資料，整理出供日文輕小說翻譯使用的專案資產。請輸出為四個區塊：
+
+          1. TermBase
+          2. Character Sheet
+          3. Style Sheet
+          4. Ambiguity / Risk Notes
+
+          整理原則：
+          - 不要杜撰不存在的設定
+          - 若資料不足，請標示「待補」
+          - 角色語氣請用可操作描述，不要空泛評語
+          - 專有名詞請列出禁用變體
+          - 若有可能影響譯法的關係稱呼，請特別標記
+
+          輸出格式如下：
+
+          [TERMBASE]
+          - 原文：
+            - 標準譯法：
+            - 類型：
+            - 禁用變體：
+            - 備註：
+
+          [CHARACTER_SHEET]
+          - 角色名：
+            - 自稱：
+            - 他稱：
+            - 禮貌等級：
+            - 語氣特徵：
+            - 句型特徵：
+            - 常用詞：
+            - 禁用語域：
+            - 備註：
+
+          [STYLE_SHEET]
+          - 旁白風格：
+          - 對話風格：
+          - 敬稱策略：
+          - 技能名策略：
+          - 擬聲詞策略：
+          - 有意曖昧策略：
+          - 標點規則：
+          - 備註：
+
+          [AMBIGUITY_OR_RISK_NOTES]
+          - 項目：
+            - 類型：
+            - 說明：
+            - 建議處理：
+
+          以下是原始資料：
+          {{RAW_SOURCE_MATERIAL}}
+        `)
+      },
+
+      "P1": {
+        group: "翻譯作業",
+        title: "P1｜Chunk 預分析 Prompt",
+        desc: "翻譯前先抓高風險資訊，包含說話者、指涉、曖昧與術語命中。",
+        required: [
+          "PROJECT",
+          "STYLE_POLICY",
+          "TERMBASE",
+          "CHARACTER_SHEET",
+          "CONTEXT_BEFORE",
+          "SOURCE_CHUNK",
+          "CONTEXT_AFTER",
+          "KNOWN_RISKS"
+        ],
+        template: dedent(`
+          請先不要翻譯。你現在要做的是「日文輕小說 chunk 預分析」。
+
+          請根據提供的上下文、術語表、角色設定與 source chunk，輸出簡短結構分析，不要輸出冗長推理。
+
+          請檢查以下項目：
+          1. 可能說話者
+          2. 可能指涉對象
+          3. 是否存在原文有意保留的曖昧
+          4. 命中的關鍵術語
+          5. 是否有敬稱、角色聲音、雙層語義、習語隱喻等高風險點
+          6. 是否需要人工複核
+
+          請用以下格式輸出：
+
+          [PRECHECK]
+          - Speaker guess:
+          - Speaker confidence: 高 / 中 / 低
+          - Referent guess:
+          - Referent confidence: 高 / 中 / 低
+          - Ambiguity policy: 保留 / 可解消 / 需人工
+          - Critical terms:
+          - Voice risk:
+          - Honorific risk:
+          - Furigana / dual-layer risk:
+          - Idiom / metaphor risk:
+          - Recommended flags:
+          - Need human review: 是 / 否
+          - Notes:
+
+          資料如下：
+          [PROJECT]
+          {{PROJECT}}
+
+          [STYLE_POLICY]
+          {{STYLE_POLICY}}
+
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [CONTEXT_BEFORE]
+          {{CONTEXT_BEFORE}}
+
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [CONTEXT_AFTER]
+          {{CONTEXT_AFTER}}
+
+          [KNOWN_RISKS]
+          {{KNOWN_RISKS}}
+        `)
+      },
+
+      "P2": {
+        group: "翻譯作業",
+        title: "P2｜初稿翻譯 Prompt",
+        desc: "核心翻譯 Prompt，用於根據 chunk、上下文與資產輸出第一版譯文。",
+        required: [
+          "PROJECT",
+          "STYLE_POLICY",
+          "TERMBASE",
+          "CHARACTER_SHEET",
+          "APPROVED_EXAMPLES",
+          "PRECHECK",
+          "CONTEXT_BEFORE",
+          "SOURCE_CHUNK",
+          "CONTEXT_AFTER"
+        ],
+        template: dedent(`
+          請根據以下資料，將日文輕小說片段翻譯為台灣繁體中文。
+
+          任務目標：
+          - 忠實傳達原文事實、關係、時序與敘事功能
+          - 輸出自然可讀的繁體中文小說文本
+          - 保持角色聲音與稱呼一致
+          - 嚴格遵守 TermBase 與 Character Sheet
+          - 若原文有意模糊，優先保留模糊
+          - 不要新增原文沒有的資訊
+          - 不要過度文學化
+          - 不要解說翻譯過程
+
+          若存在不確定處理，請在正文後附一個極短的風險註記，不要展開長篇說明。
+
+          請使用以下格式輸出：
+
+          [TRANSLATION]
+          （只放譯文）
+
+          [RISK_NOTES]
+          - 無
+          或
+          - SPEAKER_LOW: ＿＿＿
+          - REFERENT_LOW: ＿＿＿
+          - AMBIG_INTENTIONAL: 已保留
+          - NEED_HUMAN_REVIEW: ＿＿＿
+
+          資料如下：
+          [PROJECT]
+          {{PROJECT}}
+
+          [STYLE_POLICY]
+          {{STYLE_POLICY}}
+
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [APPROVED_EXAMPLES]
+          {{APPROVED_EXAMPLES}}
+
+          [PRECHECK]
+          {{PRECHECK}}
+
+          [CONTEXT_BEFORE]
+          {{CONTEXT_BEFORE}}
+
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [CONTEXT_AFTER]
+          {{CONTEXT_AFTER}}
+        `)
+      },
+
+      "P3": {
+        group: "翻譯作業",
+        title: "P3｜忠實性修訂 Prompt",
+        desc: "只修 adequacy，不做美文化；主要處理漏譯、誤譯、說話者錯置與術語錯誤。",
+        required: [
+          "TERMBASE",
+          "CHARACTER_SHEET",
+          "CONTEXT_BEFORE",
+          "SOURCE_CHUNK",
+          "CURRENT_TRANSLATION"
+        ],
+        template: dedent(`
+          你現在要做的是「忠實性修訂」，不是風格潤色。
+
+          請比對原文與現有譯文，只處理以下問題：
+          - 漏譯
+          - 誤譯
+          - 說話者錯置
+          - 指涉錯置
+          - 術語錯誤
+          - 稱謂誤判
+          - 不當消解原文刻意保留之模糊
+
+          請不要做以下事情：
+          - 不要為了更順而大改句式
+          - 不要升級文采
+          - 不要額外增加情緒渲染
+          - 不要改動未被判定為問題的內容
+
+          請用以下格式輸出：
+
+          [ISSUES_FOUND]
+          - 類型 | 原句片段 | 問題說明 | 是否必修
+
+          [REVISED_TRANSLATION]
+          （輸出修訂後完整譯文）
+
+          [CHANGELOG]
+          - 變更1：
+          - 變更2：
+          - 若無重大問題，請寫：無需修訂或僅微調術語
+
+          資料如下：
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [CONTEXT_BEFORE]
+          {{CONTEXT_BEFORE}}
+
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [CURRENT_TRANSLATION]
+          {{CURRENT_TRANSLATION}}
+        `)
+      },
+
+      "P4": {
+        group: "翻譯作業",
+        title: "P4｜全域一致性校正 Prompt",
+        desc: "檢查跨段的人名、稱呼、敬稱、技能名與 canonical 術語的一致性。",
+        required: [
+          "TERMBASE",
+          "CHARACTER_SHEET",
+          "STYLE_SHEET",
+          "REFERENCE_TRANSLATIONS",
+          "CURRENT_TRANSLATION"
+        ],
+        template: dedent(`
+          請對以下譯文進行「全域一致性校正」。
+
+          校正目標：
+          1. 人名、地名、組織名、技能名、道具名是否符合 TermBase
+          2. 自稱與他稱是否符合 Character Sheet
+          3. 角色對不同對象的稱呼是否一致
+          4. 敬稱與階級稱呼是否符合 Style Sheet
+          5. 不要改變原文事實，不要做風格重寫
+
+          請先列出發現的疑點，再輸出校正後譯文。
+
+          格式如下：
+
+          [CONSISTENCY_CHECK]
+          - 項目：
+            - 類型：
+            - 問題：
+            - 建議修正：
+
+          [CORRECTED_TRANSLATION]
+          （輸出完整校正後譯文）
+
+          [UNRESOLVED]
+          - 若無，寫「無」
+          - 若有，列出需人工決定的點
+
+          資料如下：
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [STYLE_SHEET]
+          {{STYLE_SHEET}}
+
+          [REFERENCE_TRANSLATIONS]
+          {{REFERENCE_TRANSLATIONS}}
+
+          [CURRENT_TRANSLATION]
+          {{CURRENT_TRANSLATION}}
+        `)
+      },
+
+      "P5": {
+        group: "翻譯作業",
+        title: "P5｜風格潤色 Prompt",
+        desc: "在忠實性與一致性已通過後，才進行中文自然度與節奏優化。",
+        required: [
+          "STYLE_SHEET",
+          "CHARACTER_SHEET",
+          "SOURCE_CHUNK",
+          "APPROVED_TRANSLATION_AFTER_ADEQUACY_AND_CONSISTENCY"
+        ],
+        template: dedent(`
+          你現在要做的是「風格潤色」，前提是忠實性與一致性已經過關。
+
+          請在不改變原文事實、說話者關係、術語譯法、情節順序與曖昧設計的前提下，提升以下項目：
+          - 中文自然度
+          - 對話節奏
+          - 旁白流暢度
+          - 角色聲音穩定度
+          - 場景類型的敘事節奏（戰鬥 / 喜劇 / 戀愛 / 緊張）
+
+          限制：
+          - 不新增資訊
+          - 不提前揭露伏筆
+          - 不把樸素原文過度文學化
+          - 角色聲音優先於譯者文風
+          - 已固定術語不得改寫
+
+          請輸出：
+
+          [POLISH_STRATEGY]
+          - 旁白：
+          - 對話：
+          - 節奏：
+          - 注意事項：
+
+          [POLISHED_TRANSLATION]
+          （只輸出潤色後完整譯文）
+
+          [DO_NOT_CHANGE_CHECK]
+          - 事實變動：無 / 有
+          - 術語變動：無 / 有
+          - 關係變動：無 / 有
+          - 曖昧被提前解消：無 / 有
+
+          資料如下：
+          [STYLE_SHEET]
+          {{STYLE_SHEET}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [APPROVED_TRANSLATION_AFTER_ADEQUACY_AND_CONSISTENCY]
+          {{APPROVED_TRANSLATION_AFTER_ADEQUACY_AND_CONSISTENCY}}
+        `)
+      },
+
+      "P6": {
+        group: "翻譯作業",
+        title: "P6｜最終定稿 Prompt",
+        desc: "將前面結果收束成可直接交稿的最終版本。",
+        required: [
+          "TERMBASE",
+          "CHARACTER_SHEET",
+          "STYLE_SHEET",
+          "POLISHED_TRANSLATION",
+          "OPEN_ISSUES"
+        ],
+        template: dedent(`
+          請將以下譯文整理成最終定稿版本。
+
+          目標：
+          - 不改變已確認的忠實性判斷
+          - 保留既定術語與角色稱呼
+          - 清理局部不自然、標點、節奏與排版
+          - 產出可直接交稿的台灣繁體中文小說文本
+
+          請輸出：
+
+          [FINAL_TRANSLATION]
+          （只輸出最終譯文）
+
+          [FINAL_CHECK]
+          - 術語一致：是 / 否
+          - 角色稱呼一致：是 / 否
+          - 有意曖昧保留：是 / 否 / 不適用
+          - 高風險點已標記：是 / 否
+          - 需人工複核：無 / 有（列點）
+
+          資料如下：
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [STYLE_SHEET]
+          {{STYLE_SHEET}}
+
+          [POLISHED_TRANSLATION]
+          {{POLISHED_TRANSLATION}}
+
+          [OPEN_ISSUES]
+          {{OPEN_ISSUES}}
+        `)
+      },
+
+      "P7": {
+        group: "風險處理",
+        title: "P7｜說話者／指涉歧義審核 Prompt",
+        desc: "專門處理誰在說話、代詞指向誰、是否應保留模糊等高風險問題。",
+        required: [
+          "CHARACTER_SHEET",
+          "CONTEXT_BEFORE",
+          "SOURCE_CHUNK",
+          "CONTEXT_AFTER"
+        ],
+        template: dedent(`
+          請不要直接翻譯。你現在要做的是「說話者 / 指涉歧義審核」。
+
+          請根據前後文，判定以下片段中的：
+          1. 說話者可能是誰
+          2. 被指涉的人物可能是誰
+          3. 哪些地方應保留曖昧而不是硬判
+          4. 哪些地方若判錯會影響劇情、人物關係或伏筆
+
+          請用以下格式輸出：
+
+          [SPEAKER_REFERENT_REVIEW]
+          - 句段1：
+            - 可能說話者：
+            - 信心：高 / 中 / 低
+            - 依據：簡述
+            - 是否建議在譯文中明示：是 / 否
+          - 句段2：
+            - 可能指涉對象：
+            - 信心：高 / 中 / 低
+            - 依據：簡述
+            - 是否建議明示：是 / 否
+
+          [AMBIGUITY_DECISION]
+          - 應保留模糊：
+          - 可解消：
+          - 必須人工複核：
+
+          [TRANSLATION_POLICY]
+          - 建議譯法原則：
+
+          資料如下：
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [CONTEXT_BEFORE]
+          {{CONTEXT_BEFORE}}
+
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [CONTEXT_AFTER]
+          {{CONTEXT_AFTER}}
+        `)
+      },
+
+      "P8": {
+        group: "風險處理",
+        title: "P8｜振假名／雙層語義處理 Prompt",
+        desc: "分析讀音、字面義與劇中功能，為特殊名詞建立長期一致策略。",
+        required: [
+          "PROJECT",
+          "STYLE_SHEET",
+          "TERMBASE",
+          "TARGET_TERM_OR_PASSAGE"
+        ],
+        template: dedent(`
+          請分析以下詞彙或片段中的振假名 / 雙層語義問題，目標是為日文輕小說翻譯制定一致策略，而不是只翻這一次。
+
+          請判定：
+          1. 漢字表記的字面義
+          2. 實際讀音
+          3. 在劇中是偏讀音效果、字面義效果，還是雙層並重
+          4. 適合採用哪種翻譯策略：
+             - 讀音優先
+             - 字面義優先
+             - 首次雙層保留、後續簡化
+             - 首次旁註式處理、後續固定譯法
+          5. 這種策略的風險是什麼
+
+          請用以下格式輸出：
+
+          [FURIGANA_ANALYSIS]
+          - 詞彙：
+            - 漢字表記：
+            - 讀音：
+            - 字面義：
+            - 劇中功能：
+            - 建議策略：
+            - 首次出場建議譯法：
+            - 後續建議譯法：
+            - 風險：
+            - 是否需要人工拍板：是 / 否
+
+          資料如下：
+          [PROJECT]
+          {{PROJECT}}
+
+          [STYLE_SHEET]
+          {{STYLE_SHEET}}
+
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [TARGET_TERM_OR_PASSAGE]
+          {{TARGET_TERM_OR_PASSAGE}}
+        `)
+      },
+
+      "P9": {
+        group: "風險處理",
+        title: "P9｜多候選整合 Prompt",
+        desc: "比較 A / B / C 候選譯文，整合出忠實性與自然度最平衡的版本。",
+        required: [
+          "TERMBASE",
+          "CHARACTER_SHEET",
+          "CONTEXT_BEFORE",
+          "SOURCE_CHUNK",
+          "CONTEXT_AFTER",
+          "CANDIDATE_A",
+          "CANDIDATE_B",
+          "CANDIDATE_C"
+        ],
+        template: dedent(`
+          請根據原文、上下文、術語表、角色設定與三個候選譯文，整合出一個最佳版本。
+
+          整合原則：
+          1. 忠實性第一
+          2. 術語與稱呼一致性第二
+          3. 角色聲音第三
+          4. 中文自然度第四
+          5. 不得混入三個候選都沒有根據的新增資訊
+
+          請先比較三個版本在以下面向的優缺點：
+          - 忠實性
+          - 術語一致
+          - 說話者 / 指涉準確度
+          - 角色聲音
+          - 中文流暢度
+          - 是否過度潤色
+          - 是否提前解消模糊
+
+          然後輸出整合後的最佳版本。
+
+          格式如下：
+
+          [CANDIDATE_COMPARISON]
+          - 候選A：
+            - 優點：
+            - 缺點：
+          - 候選B：
+            - 優點：
+            - 缺點：
+          - 候選C：
+            - 優點：
+            - 缺點：
+
+          [MERGE_DECISION]
+          - 採用來源：
+          - 關鍵取捨理由：
+
+          [MERGED_TRANSLATION]
+          （輸出整合後完整譯文）
+
+          [REMAINING_RISKS]
+          - 若無，寫「無」
+
+          資料如下：
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [CONTEXT_BEFORE]
+          {{CONTEXT_BEFORE}}
+
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [CONTEXT_AFTER]
+          {{CONTEXT_AFTER}}
+
+          [CANDIDATE_A]
+          {{CANDIDATE_A}}
+
+          [CANDIDATE_B]
+          {{CANDIDATE_B}}
+
+          [CANDIDATE_C]
+          {{CANDIDATE_C}}
+        `)
+      },
+
+      "P10": {
+        group: "QA 與維護",
+        title: "P10｜MQM-lite QA Prompt",
+        desc: "以結構化方式檢查 Accuracy、Speaker、Terminology、Ambiguity、Voice 與 Fluency。",
+        required: [
+          "TERMBASE",
+          "CHARACTER_SHEET",
+          "STYLE_SHEET",
+          "CONTEXT_BEFORE",
+          "SOURCE_CHUNK",
+          "CONTEXT_AFTER",
+          "TRANSLATION"
+        ],
+        template: dedent(`
+          請對以下日文輕小說譯文進行 MQM-lite for LN 品質檢查。
+
+          請根據原文、上下文、術語表、角色設定與風格規範，檢查以下錯誤類別：
+
+          1. Accuracy
+             - Mistranslation
+             - Omission
+             - Addition
+
+          2. Referent / Speaker
+             - Speaker wrong
+             - Referent wrong
+             - POV drift
+
+          3. Terminology
+             - Wrong canonical term
+             - Term inconsistency
+
+          4. Ambiguity Handling
+             - Unnecessary disambiguation
+             - Ambiguity lost
+             - Ambiguity worsened
+
+          5. Dialogue Consistency
+             - Character voice drift
+             - Register mismatch
+
+          6. Fluency
+             - Awkward Chinese
+             - Ungrammatical Chinese
+
+          7. Style Fit
+             - Over-literary
+             - Under-stylized
+             - Genre mismatch
+
+          8. Honorific / Relation
+             - Rank mismatch
+             - Interpersonal tone mismatch
+
+          請用以下格式輸出：
+
+          [MQM_LITE_REPORT]
+          - 問題1：
+            - 類別：
+            - 嚴重度：Critical / Major / Minor
+            - 原文片段：
+            - 譯文片段：
+            - 說明：
+            - 建議修正：
+          - 問題2：
+            - 類別：
+            - 嚴重度：
+            - 原文片段：
+            - 譯文片段：
+            - 說明：
+            - 建議修正：
+
+          [SUMMARY]
+          - Critical 數量：
+          - Major 數量：
+          - Minor 數量：
+          - 是否可直接定稿：是 / 否
+          - 必須人工複核項目：
+          - 優先修正順序：
+
+          資料如下：
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [STYLE_SHEET]
+          {{STYLE_SHEET}}
+
+          [CONTEXT_BEFORE]
+          {{CONTEXT_BEFORE}}
+
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [CONTEXT_AFTER]
+          {{CONTEXT_AFTER}}
+
+          [TRANSLATION]
+          {{TRANSLATION}}
+        `)
+      },
+
+      "P11": {
+        group: "QA 與維護",
+        title: "P11｜Ledger / 資產回填 Prompt",
+        desc: "把定稿與 QA 結果回填到 TermBase、Character Sheet 與風險帳本。",
+        required: [
+          "SOURCE_CHUNK",
+          "FINAL_TRANSLATION",
+          "MQM_LITE_REPORT"
+        ],
+        template: dedent(`
+          請根據以下原文、譯文與 QA 結果，更新翻譯專案資產。
+
+          請檢查是否需要更新：
+          1. TermBase
+          2. Character Sheet
+          3. Style Sheet
+          4. Ambiguity / Speaker Ledger
+          5. Furigana / Dual-layer Ledger
+
+          更新原則：
+          - 只加入已有文本依據的項目
+          - 不要根據單次猜測新增硬規則
+          - 若仍不確定，標示為待人工確認
+          - 若譯法已定稿，請標示為 canonical
+
+          請用以下格式輸出：
+
+          [TERMBASE_UPDATES]
+          - 新增 / 修改：
+            - 原文：
+            - 標準譯法：
+            - 類型：
+            - 依據：
+            - 狀態：暫定 / canonical / 待人工
+
+          [CHARACTER_UPDATES]
+          - 角色：
+            - 新增資訊：
+            - 依據：
+            - 狀態：
+
+          [STYLE_UPDATES]
+          - 項目：
+            - 建議：
+            - 依據：
+            - 狀態：
+
+          [AMBIGUITY_LEDGER_UPDATES]
+          - chunk：
+            - 問題類型：
+            - 決策：
+            - 信心：
+            - 是否需人工：
+
+          [FURIGANA_LEDGER_UPDATES]
+          - 詞彙：
+            - 建議策略：
+            - 狀態：
+
+          資料如下：
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [FINAL_TRANSLATION]
+          {{FINAL_TRANSLATION}}
+
+          [MQM_LITE_REPORT]
+          {{MQM_LITE_REPORT}}
+        `)
+      },
+
+      "P-ALL": {
+        group: "快捷版",
+        title: "P-ALL｜單段一條龍 Prompt",
+        desc: "不拆多步時可用的單段整合 Prompt，但正式流程仍建議拆步執行。",
+        required: [
+          "PROJECT",
+          "STYLE_POLICY",
+          "TERMBASE",
+          "CHARACTER_SHEET",
+          "APPROVED_EXAMPLES",
+          "CONTEXT_BEFORE",
+          "SOURCE_CHUNK",
+          "CONTEXT_AFTER"
+        ],
+        template: dedent(`
+          你是日文輕小說到台灣繁體中文的專業翻譯助理。
+
+          請對以下文本執行完整流程，但不要輸出冗長推理。流程包括：
+          1. 預分析
+          2. 初稿翻譯
+          3. 忠實性檢查
+          4. 一致性校正
+          5. 輕度風格潤色
+          6. 簡要風險標記
+
+          翻譯原則：
+          - 忠實性優先於自然度
+          - 不得新增原文沒有的資訊
+          - 不得改變人物關係、世界觀、時序與伏筆
+          - 嚴格遵守 TermBase、Character Sheet、Style Sheet
+          - 有意曖昧優先保留
+          - 說話者或指涉不明時不得亂補
+          - 產出台灣繁體中文小說譯文，而非逐詞映射
+
+          請用以下格式輸出：
+
+          [PRECHECK]
+          - Speaker guess:
+          - Referent guess:
+          - Ambiguity policy:
+          - Critical terms:
+          - Recommended flags:
+          - Need human review:
+
+          [TRANSLATION]
+          （輸出譯文）
+
+          [QA_NOTES]
+          - 忠實性風險：
+          - 一致性風險：
+          - 角色聲音風險：
+          - 是否建議人工複核：
+
+          資料如下：
+          [PROJECT]
+          {{PROJECT}}
+
+          [STYLE_POLICY]
+          {{STYLE_POLICY}}
+
+          [TERMBASE]
+          {{TERMBASE}}
+
+          [CHARACTER_SHEET]
+          {{CHARACTER_SHEET}}
+
+          [APPROVED_EXAMPLES]
+          {{APPROVED_EXAMPLES}}
+
+          [CONTEXT_BEFORE]
+          {{CONTEXT_BEFORE}}
+
+          [SOURCE_CHUNK]
+          {{SOURCE_CHUNK}}
+
+          [CONTEXT_AFTER]
+          {{CONTEXT_AFTER}}
+        `)
+      }
+    };
+
+    const templateOrder = ["P0","P0-Assets","P1","P2","P3","P4","P5","P6","P7","P8","P9","P10","P11","P-ALL"];
+
+    const workflows = {
+      low: {
+        title: "套件 A｜低成本版 Prompt Flow",
+        desc: "適合個人譯者、快速穩定上線：P0 → P1 → P2 → P3 → P10 → P11。",
+        steps: [
+          { id: "P0", badge: "P0" },
+          { id: "P1", badge: "P1" },
+          { id: "P2", badge: "P2" },
+          { id: "P3", badge: "P3" },
+          { id: "P10", badge: "P10" },
+          { id: "P11", badge: "P11" }
+        ]
+      },
+      standard: {
+        title: "套件 B｜標準版 Prompt Flow",
+        desc: "最推薦的標準工作流：P0 → P0-Assets → P1 → P2 → P3 → P4 → P5 → P10 → P6 → P11。",
+        steps: [
+          { id: "P0", badge: "P0" },
+          { id: "P0-Assets", badge: "P0-Assets" },
+          { id: "P1", badge: "P1" },
+          { id: "P2", badge: "P2" },
+          { id: "P3", badge: "P3" },
+          { id: "P4", badge: "P4" },
+          { id: "P5", badge: "P5" },
+          { id: "P10", badge: "P10" },
+          { id: "P6", badge: "P6" },
+          { id: "P11", badge: "P11" }
+        ]
+      },
+      high: {
+        title: "套件 C｜高品質版 Prompt Flow",
+        desc: "適合長篇連載與高歧義段落：含三候選初稿、歧義審核、振假名分析與候選整合。",
+        steps: [
+          { id: "P0", badge: "P0" },
+          { id: "P0-Assets", badge: "P0-Assets" },
+          { id: "P1", badge: "P1" },
+          { id: "P2", badge: "P2(A)", title: "P2｜初稿翻譯 Prompt（候選 A）" },
+          { id: "P2", badge: "P2(B)", title: "P2｜初稿翻譯 Prompt（候選 B）" },
+          { id: "P2", badge: "P2(C)", title: "P2｜初稿翻譯 Prompt（候選 C）" },
+          { id: "P7", badge: "P7" },
+          { id: "P8", badge: "P8" },
+          { id: "P9", badge: "P9" },
+          { id: "P3", badge: "P3" },
+          { id: "P4", badge: "P4" },
+          { id: "P5", badge: "P5" },
+          { id: "P10", badge: "P10" },
+          { id: "P6", badge: "P6" },
+          { id: "P11", badge: "P11" }
+        ]
+      },
+      allinone: {
+        title: "快捷模式｜P-ALL 一條龍",
+        desc: "只想快速處理單段時可用；仍建議正式作業使用拆步工作流。",
+        steps: [{ id: "P-ALL", badge: "P-ALL" }]
+      }
+    };
+
+    const workflowOrder = ["low", "standard", "high", "allinone"];
+
+    const blockLabels = {
+      PROJECT: "專案資料",
+      STYLE_POLICY: "Style Policy",
+      TERMBASE: "TermBase",
+      CHARACTER_SHEET: "Character Sheet",
+      APPROVED_EXAMPLES: "Approved Examples",
+      CONTEXT_BEFORE: "Context Before",
+      SOURCE_CHUNK: "Source Chunk",
+      CONTEXT_AFTER: "Context After",
+      KNOWN_RISKS: "Known Risks",
+      PRECHECK: "Precheck",
+      CURRENT_TRANSLATION: "Current Translation",
+      STYLE_SHEET: "Style Sheet",
+      REFERENCE_TRANSLATIONS: "Reference Translations",
+      APPROVED_TRANSLATION_AFTER_ADEQUACY_AND_CONSISTENCY: "Approved Translation",
+      POLISHED_TRANSLATION: "Polished Translation",
+      OPEN_ISSUES: "Open Issues",
+      TARGET_TERM_OR_PASSAGE: "Target Term / Passage",
+      CANDIDATE_A: "Candidate A",
+      CANDIDATE_B: "Candidate B",
+      CANDIDATE_C: "Candidate C",
+      TRANSLATION: "Translation",
+      FINAL_TRANSLATION: "Final Translation",
+      MQM_LITE_REPORT: "MQM-lite Report",
+      RAW_SOURCE_MATERIAL: "Raw Source Material"
+    };
+
+    const defaultData = {
+      projectTitle: "",
+      volumeChapter: "",
+      targetLanguage: "台灣繁體中文",
+      translationPosition: "忠實+自然",
+      rawSourceMaterial: "",
+      honorificStrategy: "保留日式敬稱",
+      ambiguityStrategy: "優先保留",
+      narrationStyle: "",
+      dialogueStyle: "",
+      skillStrategy: "",
+      properNounStrategy: "",
+      onomatopoeiaStrategy: "",
+      termbase: "",
+      characterSheet: "",
+      approvedExamples: "",
+      styleSheet: "",
+      referenceTranslations: "",
+      contextBefore: "",
+      sourceChunk: "",
+      contextAfter: "",
+      knownRisks: "",
+      targetTermOrPassage: "",
+      precheck: "",
+      currentTranslation: "",
+      approvedTranslation: "",
+      polishedTranslation: "",
+      finalTranslation: "",
+      mqmReport: "",
+      openIssues: "",
+      candidateA: "",
+      candidateB: "",
+      candidateC: ""
+    };
+
+    const skeletons = {
+      termbase: dedent(`
+        - 原文 => 標準譯法 | 類型 | 禁用變體 | 備註
+        - ＿＿＿
+      `),
+      characterSheet: dedent(`
+        - 角色名：
+          - 自稱：
+          - 常見他稱：
+          - 禮貌等級：
+          - 語氣特徵：
+          - 禁用語域：
+      `),
+      approvedExamples: dedent(`
+        例1：
+        原文：
+        譯文：
+
+        例2：
+        原文：
+        譯文：
+      `),
+      styleSheet: dedent(`
+        - 旁白風格：
+        - 對話風格：
+        - 敬稱策略：
+        - 技能名策略：
+        - 擬聲詞策略：
+        - 有意曖昧策略：
+        - 標點規則：
+        - 備註：
+      `),
+      knownRisks: dedent(`
+        - SPEAKER_LOW
+        - REFERENT_LOW
+        - AMBIG_INTENTIONAL
+        - FURIGANA_DOUBLE
+        - HONORIFIC_SENSITIVE
+        - VOICE_SENSITIVE
+      `),
+      precheck: dedent(`
+        - Speaker guess:
+        - Speaker confidence: 高 / 中 / 低
+        - Referent guess:
+        - Referent confidence: 高 / 中 / 低
+        - Ambiguity policy: 保留 / 可解消 / 需人工
+        - Critical terms:
+        - Voice risk:
+        - Honorific risk:
+        - Furigana / dual-layer risk:
+        - Idiom / metaphor risk:
+        - Recommended flags:
+        - Need human review: 是 / 否
+        - Notes:
+      `)
+    };
+
+    let state = {
+      mode: "single",
+      selectedId: "P2",
+      view: "prompt",
+      payloadTemplate: "system_user",
+      data: JSON.parse(JSON.stringify(defaultData))
+    };
+
+    const selectorList = document.getElementById("selectorList");
+    const currentTitle = document.getElementById("currentTitle");
+    const currentDesc = document.getElementById("currentDesc");
+    const infoSections = document.getElementById("infoSections");
+    const outputMeta = document.getElementById("outputMeta");
+    const mainOutput = document.getElementById("mainOutput");
+    const statusText = document.getElementById("statusText");
+    const payloadTemplateSelect = document.getElementById("payloadTemplateSelect");
+
+    function normalizeText(value) {
+      return String(value || "").replace(/\r\n/g, "\n").trim();
+    }
+
+    function printable(value) {
+      const t = normalizeText(value);
+      return t ? t : "＿＿＿";
+    }
+
+    function someFilled(values) {
+      return values.some(v => normalizeText(v).length > 0);
+    }
+
+    function stylePolicyBlock(d) {
+      return [
+        `是否保留日式敬稱：${printable(d.honorificStrategy)}`,
+        `旁白風格：${printable(d.narrationStyle)}`,
+        `對話風格：${printable(d.dialogueStyle)}`,
+        `技能名策略：${printable(d.skillStrategy)}`,
+        `專有名詞策略：${printable(d.properNounStrategy)}`,
+        `擬聲詞策略：${printable(d.onomatopoeiaStrategy)}`,
+        `有意曖昧策略：${printable(d.ambiguityStrategy)}`
+      ].join("\n");
+    }
+
+    function styleSheetBlock(d) {
+      const manual = normalizeText(d.styleSheet);
+      if (manual) return manual;
+
+      return [
+        `- 旁白風格：${printable(d.narrationStyle)}`,
+        `- 對話風格：${printable(d.dialogueStyle)}`,
+        `- 敬稱策略：${printable(d.honorificStrategy)}`,
+        `- 技能名策略：${printable(d.skillStrategy)}`,
+        `- 專有名詞策略：${printable(d.properNounStrategy)}`,
+        `- 擬聲詞策略：${printable(d.onomatopoeiaStrategy)}`,
+        `- 有意曖昧策略：${printable(d.ambiguityStrategy)}`,
+        `- 標點規則：＿＿＿`,
+        `- 備註：＿＿＿`
+      ].join("\n");
+    }
+
+    function projectBlock(d) {
+      return [
+        `作品名稱：${printable(d.projectTitle)}`,
+        `卷 / 章 / 節：${printable(d.volumeChapter)}`,
+        `目標語言：${printable(d.targetLanguage)}`,
+        `翻譯定位：${printable(d.translationPosition)}`
+      ].join("\n");
+    }
+
+    function buildBlocks(d) {
+      return {
+        PROJECT: projectBlock(d),
+        STYLE_POLICY: stylePolicyBlock(d),
+        TERMBASE: printable(d.termbase),
+        CHARACTER_SHEET: printable(d.characterSheet),
+        APPROVED_EXAMPLES: printable(d.approvedExamples),
+        CONTEXT_BEFORE: printable(d.contextBefore),
+        SOURCE_CHUNK: printable(d.sourceChunk),
+        CONTEXT_AFTER: printable(d.contextAfter),
+        KNOWN_RISKS: printable(d.knownRisks),
+        PRECHECK: printable(d.precheck),
+        CURRENT_TRANSLATION: printable(d.currentTranslation || d.finalTranslation || d.polishedTranslation || d.approvedTranslation),
+        STYLE_SHEET: styleSheetBlock(d),
+        REFERENCE_TRANSLATIONS: printable(d.referenceTranslations),
+        APPROVED_TRANSLATION_AFTER_ADEQUACY_AND_CONSISTENCY: printable(d.approvedTranslation || d.currentTranslation),
+        POLISHED_TRANSLATION: printable(d.polishedTranslation || d.approvedTranslation || d.currentTranslation),
+        OPEN_ISSUES: printable(d.openIssues),
+        TARGET_TERM_OR_PASSAGE: printable(d.targetTermOrPassage),
+        CANDIDATE_A: printable(d.candidateA),
+        CANDIDATE_B: printable(d.candidateB),
+        CANDIDATE_C: printable(d.candidateC),
+        TRANSLATION: printable(d.currentTranslation || d.finalTranslation || d.polishedTranslation || d.approvedTranslation),
+        FINAL_TRANSLATION: printable(d.finalTranslation || d.polishedTranslation || d.approvedTranslation || d.currentTranslation),
+        MQM_LITE_REPORT: printable(d.mqmReport),
+        RAW_SOURCE_MATERIAL: printable(d.rawSourceMaterial)
+      };
+    }
+
+    const blockCheckers = {
+      PROJECT: d => someFilled([d.projectTitle, d.volumeChapter, d.targetLanguage, d.translationPosition]),
+      STYLE_POLICY: d => someFilled([d.honorificStrategy,d.ambiguityStrategy,d.narrationStyle,d.dialogueStyle,d.skillStrategy,d.properNounStrategy,d.onomatopoeiaStrategy]),
+      TERMBASE: d => normalizeText(d.termbase),
+      CHARACTER_SHEET: d => normalizeText(d.characterSheet),
+      APPROVED_EXAMPLES: d => normalizeText(d.approvedExamples),
+      CONTEXT_BEFORE: d => normalizeText(d.contextBefore),
+      SOURCE_CHUNK: d => normalizeText(d.sourceChunk),
+      CONTEXT_AFTER: d => normalizeText(d.contextAfter),
+      KNOWN_RISKS: d => normalizeText(d.knownRisks),
+      PRECHECK: d => normalizeText(d.precheck),
+      CURRENT_TRANSLATION: d => someFilled([d.currentTranslation, d.approvedTranslation, d.polishedTranslation, d.finalTranslation]),
+      STYLE_SHEET: d => someFilled([d.styleSheet,d.narrationStyle,d.dialogueStyle,d.honorificStrategy,d.skillStrategy,d.properNounStrategy,d.onomatopoeiaStrategy,d.ambiguityStrategy]),
+      REFERENCE_TRANSLATIONS: d => normalizeText(d.referenceTranslations),
+      APPROVED_TRANSLATION_AFTER_ADEQUACY_AND_CONSISTENCY: d => someFilled([d.approvedTranslation, d.currentTranslation]),
+      POLISHED_TRANSLATION: d => someFilled([d.polishedTranslation, d.approvedTranslation, d.currentTranslation]),
+      OPEN_ISSUES: d => normalizeText(d.openIssues),
+      TARGET_TERM_OR_PASSAGE: d => normalizeText(d.targetTermOrPassage),
+      CANDIDATE_A: d => normalizeText(d.candidateA),
+      CANDIDATE_B: d => normalizeText(d.candidateB),
+      CANDIDATE_C: d => normalizeText(d.candidateC),
+      TRANSLATION: d => someFilled([d.currentTranslation, d.approvedTranslation, d.polishedTranslation, d.finalTranslation]),
+      FINAL_TRANSLATION: d => someFilled([d.finalTranslation, d.polishedTranslation, d.approvedTranslation, d.currentTranslation]),
+      MQM_LITE_REPORT: d => normalizeText(d.mqmReport),
+      RAW_SOURCE_MATERIAL: d => normalizeText(d.rawSourceMaterial)
+    };
+
+    function compileTemplate(templateText, blocks) {
+      return templateText.replace(/\{\{([A-Z0-9_]+)\}\}/g, (_, key) => {
+        return Object.prototype.hasOwnProperty.call(blocks, key) ? blocks[key] : "＿＿＿";
+      });
+    }
+
+    function getRequiredBlocks() {
+      if (state.mode === "single") {
+        return [...new Set(templates[state.selectedId].required || [])];
+      }
+      const wf = workflows[state.selectedId];
+      return [...new Set(wf.steps.flatMap(step => templates[step.id].required || []))];
+    }
+
+    function isBlockFilled(key) {
+      const fn = blockCheckers[key];
+      if (!fn) return true;
+      try {
+        return !!fn(state.data);
+      } catch {
+        return false;
+      }
+    }
+
+    function getMissingBlocks(required = getRequiredBlocks()) {
+      return required.filter(key => !isBlockFilled(key));
+    }
+
+    function pickBlocks(blocks, keys) {
+      const out = {};
+      keys.forEach(key => {
+        out[key] = blocks[key];
+      });
+      return out;
+    }
+
+    function getCurrentName() {
+      return state.mode === "single" ? templates[state.selectedId].title : workflows[state.selectedId].title;
+    }
+
+    function renderSelectorList() {
+      selectorList.innerHTML = "";
+
+      if (state.mode === "single") {
+        let lastGroup = "";
+        templateOrder.forEach(id => {
+          const tpl = templates[id];
+          if (tpl.group !== lastGroup) {
+            const group = document.createElement("div");
+            group.className = "group-label";
+            group.textContent = tpl.group;
+            selectorList.appendChild(group);
+            lastGroup = tpl.group;
+          }
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `selector-btn ${state.selectedId === id ? "active" : ""}`;
+          button.innerHTML = `<strong>${tpl.title}</strong><small>${tpl.desc}</small>`;
+          button.addEventListener("click", () => {
+            state.selectedId = id;
+            renderChrome();
+            updateOutput();
+          });
+          selectorList.appendChild(button);
+        });
+      } else {
+        workflowOrder.forEach(id => {
+          const wf = workflows[id];
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `selector-btn ${state.selectedId === id ? "active" : ""}`;
+          button.innerHTML = `<strong>${wf.title}</strong><small>${wf.desc}</small>`;
+          button.addEventListener("click", () => {
+            state.selectedId = id;
+            renderChrome();
+            updateOutput();
+          });
+          selectorList.appendChild(button);
+        });
+      }
+    }
+
+    function renderModeButtons() {
+      document.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+    }
+
+    function renderViewButtons() {
+      document.querySelectorAll("[data-view]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === state.view);
+      });
+    }
+
+    function renderInfoCard() {
+      if (state.mode === "single") {
+        const tpl = templates[state.selectedId];
+        currentTitle.textContent = tpl.title;
+        currentDesc.textContent = tpl.desc;
+
+        const req = tpl.required || [];
+        const badgeHtml = req.length
+          ? req.map(r => `<span class="badge">${blockLabels[r] || r}</span>`).join("")
+          : `<span class="badge">無</span>`;
+
+        infoSections.innerHTML = `
+          <div class="info-title-small">必要區塊</div>
+          <div class="badges">${badgeHtml}</div>
+        `;
+      } else {
+        const wf = workflows[state.selectedId];
+        const req = getRequiredBlocks();
+        currentTitle.textContent = wf.title;
+        currentDesc.textContent = wf.desc;
+
+        const stepHtml = wf.steps.map(step => `<span class="badge">${step.badge || step.id}</span>`).join("");
+        const reqHtml = req.length
+          ? req.map(r => `<span class="badge">${blockLabels[r] || r}</span>`).join("")
+          : `<span class="badge">無</span>`;
+
+        infoSections.innerHTML = `
+          <div class="info-title-small">流程步驟</div>
+          <div class="badges">${stepHtml}</div>
+          <div class="info-title-small">必要區塊</div>
+          <div class="badges">${reqHtml}</div>
+        `;
+      }
+    }
+
+    function buildWorkflowOutput() {
+      const wf = workflows[state.selectedId];
+      const blocks = buildBlocks(state.data);
+      const parts = [];
+      parts.push(`${wf.title}`);
+      parts.push(`${wf.desc}`);
+      parts.push("");
+
+      wf.steps.forEach((step, index) => {
+        const tpl = templates[step.id];
+        const title = step.title || tpl.title;
+        const text = compileTemplate(tpl.template, blocks);
+        parts.push("=".repeat(72));
+        parts.push(`Step ${index + 1}｜${title}`);
+        parts.push("=".repeat(72));
+        parts.push(text);
+        parts.push("");
+      });
+
+      return parts.join("\n").trim();
+    }
+
+    function buildPromptOutput() {
+      const blocks = buildBlocks(state.data);
+      if (state.mode === "single") {
+        const tpl = templates[state.selectedId];
+        return compileTemplate(tpl.template, blocks);
+      }
+      return buildWorkflowOutput();
+    }
+
+    function buildPacketPreview() {
+      const blocks = buildBlocks(state.data);
+      const sections = [
+        ["PROJECT", blocks.PROJECT],
+        ["STYLE_POLICY", blocks.STYLE_POLICY],
+        ["TERMBASE", blocks.TERMBASE],
+        ["CHARACTER_SHEET", blocks.CHARACTER_SHEET],
+        ["APPROVED_EXAMPLES", blocks.APPROVED_EXAMPLES],
+        ["STYLE_SHEET", blocks.STYLE_SHEET],
+        ["REFERENCE_TRANSLATIONS", blocks.REFERENCE_TRANSLATIONS],
+        ["CONTEXT_BEFORE", blocks.CONTEXT_BEFORE],
+        ["SOURCE_CHUNK", blocks.SOURCE_CHUNK],
+        ["CONTEXT_AFTER", blocks.CONTEXT_AFTER],
+        ["KNOWN_RISKS", blocks.KNOWN_RISKS],
+        ["PRECHECK", blocks.PRECHECK],
+        ["CURRENT_TRANSLATION", blocks.CURRENT_TRANSLATION],
+        ["APPROVED_TRANSLATION_AFTER_ADEQUACY_AND_CONSISTENCY", blocks.APPROVED_TRANSLATION_AFTER_ADEQUACY_AND_CONSISTENCY],
+        ["POLISHED_TRANSLATION", blocks.POLISHED_TRANSLATION],
+        ["FINAL_TRANSLATION", blocks.FINAL_TRANSLATION],
+        ["MQM_LITE_REPORT", blocks.MQM_LITE_REPORT],
+        ["OPEN_ISSUES", blocks.OPEN_ISSUES],
+        ["TARGET_TERM_OR_PASSAGE", blocks.TARGET_TERM_OR_PASSAGE],
+        ["CANDIDATE_A", blocks.CANDIDATE_A],
+        ["CANDIDATE_B", blocks.CANDIDATE_B],
+        ["CANDIDATE_C", blocks.CANDIDATE_C],
+        ["RAW_SOURCE_MATERIAL", blocks.RAW_SOURCE_MATERIAL]
+      ];
+      return sections.map(([name, value]) => `[${name}]\n${value}`).join("\n\n");
+    }
+
+    function buildMissingReport() {
+      const required = getRequiredBlocks();
+      if (!required.length) {
+        return ["[MISSING_CHECK]","- 此模板不需要額外輸入欄位。","- 你可以直接複製使用。"].join("\n");
+      }
+
+      const lines = ["[MISSING_CHECK]"];
+      const missing = [];
+      required.forEach(key => {
+        const ok = isBlockFilled(key);
+        lines.push(`- ${blockLabels[key] || key}：${ok ? "已填" : "未填"}`);
+        if (!ok) missing.push(blockLabels[key] || key);
+      });
+
+      lines.push("");
+      if (missing.length) {
+        lines.push("[SUMMARY]");
+        lines.push(`- 尚缺欄位數：${missing.length}`);
+        lines.push(`- 尚缺欄位：${missing.join("、")}`);
+        lines.push("- 建議：先補完必要欄位，再複製輸出。");
+      } else {
+        lines.push("[SUMMARY]");
+        lines.push("- 所有必要區塊已齊。");
+        lines.push("- 可直接複製輸出。");
+      }
+      return lines.join("\n");
+    }
+
+    function getSinglePromptParts() {
+      const blocks = buildBlocks(state.data);
+      const tpl = templates[state.selectedId];
+      const promptText = compileTemplate(tpl.template, blocks);
+      const systemPrompt = compileTemplate(templates["P0"].template, blocks);
+      const isP0 = state.selectedId === "P0";
+
+      return {
+        promptText,
+        systemPrompt: isP0 ? promptText : systemPrompt,
+        userPrompt: isP0 ? null : promptText,
+        concatenatedPrompt: isP0 ? promptText : `${systemPrompt}\n\n${promptText}`,
+        isP0
+      };
+    }
+
+    function getWorkflowPromptParts() {
+      const blocks = buildBlocks(state.data);
+      const wf = workflows[state.selectedId];
+      const sharedSystemPrompt = compileTemplate(templates["P0"].template, blocks);
+
+      const steps = wf.steps.map((step, index) => {
+        const tpl = templates[step.id];
+        const stepPrompt = compileTemplate(tpl.template, blocks);
+        const isP0 = step.id === "P0";
+        return {
+          step_number: index + 1,
+          step_id: step.id,
+          badge: step.badge || step.id,
+          title: step.title || tpl.title,
+          prompt_text: stepPrompt,
+          system_prompt: isP0 ? stepPrompt : sharedSystemPrompt,
+          user_prompt: isP0 ? null : stepPrompt,
+          payload_mode: isP0 ? "system_only" : "system_plus_user"
+        };
+      });
+
+      return { sharedSystemPrompt, steps };
+    }
+
+    function buildPayloadPreviewObject() {
+      const template = state.payloadTemplate;
+
+      if (state.mode === "single") {
+        const parts = getSinglePromptParts();
+
+        if (template === "prompt") {
+          return {
+            model: "gpt-4.1",
+            prompt: parts.concatenatedPrompt
+          };
+        }
+
+        if (template === "system_user") {
+          return {
+            model: "gpt-4.1",
+            system_prompt: parts.systemPrompt,
+            user_prompt: parts.userPrompt
+          };
+        }
+
+        if (template === "messages") {
+          const messages = [];
+          if (parts.systemPrompt) messages.push({ role: "system", content: parts.systemPrompt });
+          if (parts.userPrompt) messages.push({ role: "user", content: parts.userPrompt });
+          return {
+            model: "gpt-4.1",
+            messages
+          };
+        }
+
+        if (template === "responses_api") {
+          const input = [];
+          if (parts.systemPrompt) input.push({ role: "system", content: [{ type: "input_text", text: parts.systemPrompt }] });
+          if (parts.userPrompt) input.push({ role: "user", content: [{ type: "input_text", text: parts.userPrompt }] });
+
+          return {
+            model: "gpt-4.1",
+            input
+          };
+        }
+
+        if (template === "workflow_steps") {
+          return {
+            type: "workflow_sequence",
+            steps: [
+              {
+                step_number: 1,
+                step_id: state.selectedId,
+                title: templates[state.selectedId].title,
+                payload_mode: parts.isP0 ? "system_only" : "system_plus_user",
+                system_prompt: parts.systemPrompt,
+                user_prompt: parts.userPrompt
+              }
+            ]
+          };
+        }
+      } else {
+        const wfParts = getWorkflowPromptParts();
+
+        if (template === "workflow_steps") {
+          return {
+            type: "workflow_sequence",
+            shared_system_prompt: wfParts.sharedSystemPrompt,
+            steps: wfParts.steps.map(step => ({
+              step_number: step.step_number,
+              step_id: step.step_id,
+              badge: step.badge,
+              title: step.title,
+              payload_mode: step.payload_mode,
+              system_prompt: step.payload_mode === "system_only" ? step.system_prompt : undefined,
+              system_prompt_ref: step.payload_mode === "system_plus_user" ? "shared_system_prompt" : undefined,
+              user_prompt: step.user_prompt
+            }))
+          };
+        }
+
+        if (template === "prompt") {
+          return {
+            model: "gpt-4.1",
+            prompt: buildWorkflowOutput()
+          };
+        }
+
+        if (template === "system_user") {
+          const firstUserPrompt = wfParts.steps.find(s => s.user_prompt)?.user_prompt || null;
+          return {
+            model: "gpt-4.1",
+            system_prompt: wfParts.sharedSystemPrompt,
+            user_prompt: firstUserPrompt,
+            note: "工作流模式下，system + user 僅預覽 shared_system_prompt 與第一個 user step；正式執行建議使用 workflow steps[]。"
+          };
+        }
+
+        if (template === "messages") {
+          const messages = [];
+          messages.push({ role: "system", content: wfParts.sharedSystemPrompt });
+          wfParts.steps.forEach(step => {
+            if (step.user_prompt) {
+              messages.push({ role: "user", content: `[${step.badge}]\\n${step.user_prompt}` });
+            }
+          });
+
+          return {
+            model: "gpt-4.1",
+            messages,
+            note: "此 messages[] 為工作流攤平預覽；正式多步執行建議使用 workflow steps[]。"
+          };
+        }
+
+        if (template === "responses_api") {
+          const input = [
+            { role: "system", content: [{ type: "input_text", text: wfParts.sharedSystemPrompt }] }
+          ];
+          wfParts.steps.forEach(step => {
+            if (step.user_prompt) {
+              input.push({
+                role: "user",
+                content: [{ type: "input_text", text: `[${step.badge}]\\n${step.user_prompt}` }]
+              });
+            }
+          });
+
+          return {
+            model: "gpt-4.1",
+            input,
+            note: "此 responses_api 為工作流攤平預覽；正式多步執行建議使用 workflow steps[]。"
+          };
+        }
+      }
+
+      return {};
+    }
+
+    function buildCurlSnippet(payloadObj) {
+      const payload = JSON.stringify(payloadObj, null, 2);
+      return [
+        `curl https://api.openai.com/v1/responses \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -H "Authorization: Bearer $OPENAI_API_KEY" \\`,
+        `  -d '${payload.replace(/'/g, "\\'")}'`
+      ].join("\n");
+    }
+
+    function buildFetchSnippet(payloadObj) {
+      const payload = JSON.stringify(payloadObj, null, 2);
+      return dedent(`
+        const payload = ${payload};
+
+        const response = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + OPENAI_API_KEY
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        console.log(data);
+      `);
+    }
+
+    function buildPythonSnippet(payloadObj) {
+      const payload = JSON.stringify(payloadObj, null, 2);
+      return dedent(`
+        import os
+        import requests
+
+        payload = ${payload}
+
+        response = requests.post(
+            "https://api.openai.com/v1/responses",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"
+            },
+            json=payload
+        )
+
+        print(response.json())
+      `);
+    }
+
+    function buildSingleJsonData() {
+      const blocks = buildBlocks(state.data);
+      const tpl = templates[state.selectedId];
+      const required = getRequiredBlocks();
+      const missing = getMissingBlocks(required);
+      const parts = getSinglePromptParts();
+      const payloadPreview = buildPayloadPreviewObject();
+
+      return {
+        schema_version: "prompt-workbench-api-json",
+        generated_at: new Date().toISOString(),
+        mode: "single",
+        selected: {
+          id: state.selectedId,
+          title: tpl.title,
+          description: tpl.desc,
+          group: tpl.group
+        },
+        required_blocks: required,
+        missing_blocks: missing,
+        missing_count: missing.length,
+        blocks_used: pickBlocks(blocks, required),
+        prompt_text: parts.promptText,
+        recommended_system_prompt: parts.systemPrompt,
+        payload_template: state.payloadTemplate,
+        payload_preview: payloadPreview,
+        code_examples: {
+          curl: buildCurlSnippet(payloadPreview),
+          fetch: buildFetchSnippet(payloadPreview),
+          python_requests: buildPythonSnippet(payloadPreview)
+        }
+      };
+    }
+
+    function buildWorkflowJsonData() {
+      const blocks = buildBlocks(state.data);
+      const wf = workflows[state.selectedId];
+      const required = getRequiredBlocks();
+      const missing = getMissingBlocks(required);
+      const sharedParts = getWorkflowPromptParts();
+      const payloadPreview = buildPayloadPreviewObject();
+
+      const workflowSteps = wf.steps.map((step, index) => {
+        const tpl = templates[step.id];
+        const stepTitle = step.title || tpl.title;
+        const promptText = compileTemplate(tpl.template, blocks);
+        const stepRequired = [...new Set(tpl.required || [])];
+        const stepMissing = stepRequired.filter(key => !isBlockFilled(key));
+
+        return {
+          step_number: index + 1,
+          step_id: step.id,
+          badge: step.badge || step.id,
+          title: stepTitle,
+          description: tpl.desc,
+          required_blocks: stepRequired,
+          missing_blocks: stepMissing,
+          missing_count: stepMissing.length,
+          prompt_text: promptText
+        };
+      });
+
+      return {
+        schema_version: "prompt-workbench-api-json",
+        generated_at: new Date().toISOString(),
+        mode: "workflow",
+        selected: {
+          id: state.selectedId,
+          title: wf.title,
+          description: wf.desc
+        },
+        required_blocks: required,
+        missing_blocks: missing,
+        missing_count: missing.length,
+        blocks_used: pickBlocks(blocks, required),
+        shared_system_prompt: sharedParts.sharedSystemPrompt,
+        workflow_steps: workflowSteps,
+        payload_template: state.payloadTemplate,
+        payload_preview: payloadPreview,
+        code_examples: {
+          curl: buildCurlSnippet(payloadPreview),
+          fetch: buildFetchSnippet(payloadPreview),
+          python_requests: buildPythonSnippet(payloadPreview)
+        }
+      };
+    }
+
+    function buildPromptJsonOutput() {
+      const data = state.mode === "single" ? buildSingleJsonData() : buildWorkflowJsonData();
+      return JSON.stringify(data, null, 2);
+    }
+
+    function currentViewText() {
+      if (state.view === "prompt") return buildPromptOutput();
+      if (state.view === "json") return buildPromptJsonOutput();
+      if (state.view === "packet") return buildPacketPreview();
+      return buildMissingReport();
+    }
+
+    function viewLabel(view) {
+      if (view === "prompt") return "Prompt 輸出";
+      if (view === "json") return "Prompt JSON";
+      if (view === "packet") return "資料封包預覽";
+      return "缺漏檢查";
+    }
+
+    function updateOutput() {
+      const output = currentViewText();
+      mainOutput.value = output;
+
+      const required = getRequiredBlocks();
+      const missingCount = getMissingBlocks(required).length;
+      const currentName = getCurrentName();
+
+      outputMeta.textContent =
+        `模式：${state.mode === "single" ? "單一 Prompt" : "工作流"} ｜ ` +
+        `當前：${currentName} ｜ ` +
+        `視圖：${viewLabel(state.view)} ｜ ` +
+        `Payload：${state.payloadTemplate} ｜ ` +
+        `必要區塊：${required.length} ｜ ` +
+        `缺漏：${missingCount} ｜ ` +
+        `輸出長度：${output.length.toLocaleString()} 字元`;
+    }
+
+    function renderChrome() {
+      renderModeButtons();
+      renderViewButtons();
+      renderSelectorList();
+      renderInfoCard();
+      payloadTemplateSelect.value = state.payloadTemplate;
+    }
+
+    function setStatus(message, tone = "success") {
+      statusText.textContent = message;
+      statusText.className = `status ${tone}`;
+    }
+
+    function autoResize(el) {
+      if (el.id === "mainOutput") return;
+      el.style.height = "auto";
+      const min = 110;
+      el.style.height = `${Math.max(min, el.scrollHeight)}px`;
+    }
+
+    function syncFormFromState() {
+      document.querySelectorAll("[data-key]").forEach(el => {
+        const key = el.dataset.key;
+        el.value = state.data[key] ?? "";
+        if (el.tagName === "TEXTAREA") autoResize(el);
+      });
+    }
+
+    function refreshAll() {
+      renderChrome();
+      syncFormFromState();
+      updateOutput();
+    }
+
+    function handleDataInput(event) {
+      const key = event.target.dataset.key;
+      if (!key) return;
+      state.data[key] = event.target.value;
+      if (event.target.tagName === "TEXTAREA") autoResize(event.target);
+      updateOutput();
+    }
+
+    function safeFilename(name) {
+      return name.replace(/[^\w\-]+/g, "_");
+    }
+
+    function downloadFile(filename, text, mimeType = "text/plain;charset=utf-8") {
+      const blob = new Blob([text], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        try {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          temp.style.position = "fixed";
+          temp.style.left = "-9999px";
+          document.body.appendChild(temp);
+          temp.select();
+          const ok = document.execCommand("copy");
+          temp.remove();
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    function exportJson() {
+      const payload = {
+        version: "prompt-workbench-state",
+        exportedAt: new Date().toISOString(),
+        mode: state.mode,
+        selectedId: state.selectedId,
+        view: state.view,
+        payloadTemplate: state.payloadTemplate,
+        data: state.data
+      };
+
+      downloadFile(
+        "prompt-workbench-state.json",
+        JSON.stringify(payload, null, 2),
+        "application/json;charset=utf-8"
+      );
+      setStatus("已匯出工作台 JSON。", "success");
+    }
+
+    function importJsonFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const importedData = parsed.data ? parsed.data : parsed;
+
+          state.data = {
+            ...JSON.parse(JSON.stringify(defaultData)),
+            ...importedData
+          };
+
+          if (parsed.mode === "single" || parsed.mode === "workflow") state.mode = parsed.mode;
+
+          if (state.mode === "single") {
+            state.selectedId = templates[parsed.selectedId] ? parsed.selectedId : "P2";
+          } else {
+            state.selectedId = workflows[parsed.selectedId] ? parsed.selectedId : "standard";
+          }
+
+          if (["prompt", "json", "packet", "missing"].includes(parsed.view)) state.view = parsed.view;
+          if (["prompt", "system_user", "messages", "responses_api", "workflow_steps"].includes(parsed.payloadTemplate)) {
+            state.payloadTemplate = parsed.payloadTemplate;
+          }
+
+          refreshAll();
+          setStatus("工作台 JSON 匯入成功。", "success");
+        } catch {
+          setStatus("JSON 解析失敗，請確認檔案格式。", "error");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function clearAll() {
+      state.data = JSON.parse(JSON.stringify(defaultData));
+      syncFormFromState();
+      updateOutput();
+      setStatus("已清空全部欄位。若需保留請先匯出工作台 JSON。", "warn");
+    }
+
+    function loadSampleData() {
+      state.data = {
+        ...JSON.parse(JSON.stringify(defaultData)),
+        projectTitle: "《灰燼書庫的見習魔女》",
+        volumeChapter: "第一卷 / 第一章 / 節 03",
+        targetLanguage: "台灣繁體中文",
+        translationPosition: "忠實+自然",
+        rawSourceMaterial: dedent(`
+          作品類型：奇幻、學園、輕戀愛。
+          主要角色：尤特、莉潔、館長。
+          場景：第七書庫。
+          已知術語：灰燼式魔法、索引印。
+          編輯備註：角色聲音要穩，不要過度文學化。
+        `),
+        honorificStrategy: "保留日式敬稱",
+        ambiguityStrategy: "優先保留",
+        narrationStyle: "中性、透明，不過度文學化",
+        dialogueStyle: "自然口語、角色分明",
+        skillStrategy: "首次完整呈現，後續固定",
+        properNounStrategy: "優先固定 canonical 譯法",
+        onomatopoeiaStrategy: "依中文可讀性調整",
+        termbase: dedent(`
+          - 第七書庫 => 第七書庫 | 地點 | 第七圖書庫 | 固定世界觀名詞
+          - 灰燼式魔法 => 灰燼式魔法 | 技能體系 | 灰燼魔法 | 保留正式感
+          - 索引印 => 索引印 | 道具/術式 | 索引之印 | 暫定 canonical
+        `),
+        characterSheet: dedent(`
+          - 尤特
+            - 自稱：我
+            - 常見他稱：尤特、你
+            - 禮貌等級：普通偏拘謹
+            - 語氣特徵：會猶豫，句尾較收斂
+            - 禁用語域：油滑、過度老成
+
+          - 莉潔
+            - 自稱：我
+            - 常見他稱：莉潔、前輩、學姊
+            - 禮貌等級：冷靜、略帶上位感
+            - 語氣特徵：短句、偶爾輕微挖苦
+            - 禁用語域：撒嬌、過度熱情
+        `),
+        approvedExamples: dedent(`
+          例1：
+          原文：リゼ先輩は息をつくと、視線だけをこちらに寄越した。
+          譯文：莉潔學姊輕輕嘆了口氣，只把視線朝我這邊投了過來。
+
+          例2：
+          原文：返事は短かったが、拒絶ではなかった。
+          譯文：她的回應很短，卻不是拒絕。
+        `),
+        styleSheet: dedent(`
+          - 旁白風格：清楚、穩定、少修辭
+          - 對話風格：口語自然，但不現代網感
+          - 敬稱策略：保留「學姊」「先生」等關係稱呼；必要時保留「前輩」
+          - 技能名策略：首次完整呈現，後續固定
+          - 擬聲詞策略：中文化優先
+          - 有意曖昧策略：優先保留
+          - 標點規則：使用台灣繁體中文小說常用標點
+          - 備註：不過度抒情，不搶原文敘事功能
+        `),
+        referenceTranslations: dedent(`
+          - 莉潔在旁白中的描寫不使用過度情緒詞。
+          - 尤特的心理活動可略帶猶豫感，但不可變成碎碎念。
+          - 「第七書庫」固定不改。
+        `),
+        contextBefore: "尤特遲到趕到書庫，擔心被莉潔責備。",
+        sourceChunk: dedent(`
+          「……遅かったわね、ユウト」
+          扉の前で腕を組んだまま、リゼはわずかに眉をひそめた。
+          その声は冷たく聞こえたのに、不思議と追い返すような響きではなかった。
+        `),
+        contextAfter: "尤特道歉後，莉潔轉身帶他進入第七書庫。",
+        knownRisks: dedent(`
+          - SPEAKER_LOW
+          - VOICE_SENSITIVE
+        `),
+        targetTermOrPassage: "灰燼式魔法（アッシュ・メソッド）",
+        precheck: dedent(`
+          - Speaker guess: 莉潔
+          - Speaker confidence: 高
+          - Referent guess: 「その声」指莉潔的聲音
+          - Referent confidence: 高
+          - Ambiguity policy: 保留
+          - Critical terms: 無
+          - Voice risk: 高
+          - Honorific risk: 中
+          - Furigana / dual-layer risk: 無
+          - Idiom / metaphor risk: 低
+          - Recommended flags: VOICE_SENSITIVE
+          - Need human review: 否
+          - Notes: 語氣需保持冷淡但非拒絕
+        `),
+        currentTranslation: dedent(`
+          「……你來得真晚呢，尤特。」
+          莉潔雙臂環胸站在門前，微微蹙起了眉。
+          那道嗓音聽起來雖然有些冷淡，卻不可思議地沒有要把我趕回去的意思。
+        `),
+        approvedTranslation: dedent(`
+          「……你來得真晚呢，尤特。」
+          莉潔抱著手臂站在門前，微微蹙起眉。
+          她的聲音聽來雖然有些冷，卻不可思議地沒有要把我趕回去的意味。
+        `),
+        polishedTranslation: dedent(`
+          「……你來得真晚呢，尤特。」
+          莉潔抱著手臂站在門前，微微蹙起了眉。
+          她的聲音聽起來雖然有些冷淡，卻不可思議地沒有要把我趕回去的意思。
+        `),
+        finalTranslation: dedent(`
+          「……你來得真晚呢，尤特。」
+          莉潔抱著手臂站在門前，微微蹙起了眉。
+          她的聲音聽起來雖然有些冷淡，卻不可思議地沒有要把我趕回去的意思。
+        `),
+        mqmReport: dedent(`
+          - 問題1：
+            - 類別：Dialogue Consistency
+            - 嚴重度：Minor
+            - 原文片段：遅かったわね
+            - 譯文片段：你來得真晚呢
+            - 說明：語氣基本符合莉潔形象。
+            - 建議修正：無
+
+          [SUMMARY]
+          - Critical 數量：0
+          - Major 數量：0
+          - Minor 數量：1
+          - 是否可直接定稿：是
+          - 必須人工複核項目：無
+          - 優先修正順序：無
+        `),
+        openIssues: "無",
+        candidateA: dedent(`
+          「……你來得真晚呢，尤特。」
+          莉潔在門前抱著手臂，微微皺起眉。
+          她的聲音雖冷，卻沒有要把我趕走的意思。
+        `),
+        candidateB: dedent(`
+          「……你來晚了呢，尤特。」
+          站在門前的莉潔依舊抱著手臂，只是輕輕皺了下眉。
+          那道聲音聽著有些冷，卻奇妙地不像是在拒人於門外。
+        `),
+        candidateC: dedent(`
+          「……真慢啊，尤特。」
+          莉潔雙臂環胸站在門前，微微蹙著眉。
+          那聲音雖然冷，卻不知為何沒有要把我打發回去的感覺。
+        `)
+      };
+
+      syncFormFromState();
+      updateOutput();
+      setStatus("已載入示例資料。", "success");
+    }
+
+    function getPayloadPreviewText() {
+      return JSON.stringify(buildPayloadPreviewObject(), null, 2);
+    }
+
+    function getCurlText() {
+      return buildCurlSnippet(buildPayloadPreviewObject());
+    }
+
+    function getFetchText() {
+      return buildFetchSnippet(buildPayloadPreviewObject());
+    }
+
+    function getPythonText() {
+      return buildPythonSnippet(buildPayloadPreviewObject());
+    }
+
+    document.querySelectorAll("[data-key]").forEach(el => {
+      el.addEventListener("input", handleDataInput);
+      el.addEventListener("change", handleDataInput);
+      if (el.tagName === "TEXTAREA") autoResize(el);
+    });
+
+    document.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        if (state.mode === "single" && !templates[state.selectedId]) state.selectedId = "P2";
+        if (state.mode === "workflow" && !workflows[state.selectedId]) state.selectedId = "standard";
+        renderChrome();
+        updateOutput();
+      });
+    });
+
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        renderViewButtons();
+        updateOutput();
+      });
+    });
+
+    payloadTemplateSelect.addEventListener("change", () => {
+      state.payloadTemplate = payloadTemplateSelect.value;
+      updateOutput();
+      setStatus(`已切換 Payload 模板：${state.payloadTemplate}`, "success");
+    });
+
+    document.querySelectorAll("[data-fill]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.fill;
+        const field = document.querySelector(`[data-key="${key}"]`);
+        if (!field) return;
+
+        if (normalizeText(field.value)) {
+          setStatus(`欄位「${key}」已有內容，未覆蓋。`, "warn");
+          return;
+        }
+
+        field.value = skeletons[key] || "";
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        autoResize(field);
+        setStatus(`已填入 ${key} 骨架。`, "success");
+      });
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", () => {
+      updateOutput();
+      setStatus("已重新生成。", "success");
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", loadSampleData);
+    document.getElementById("clearBtn").addEventListener("click", clearAll);
+
+    document.getElementById("copyOutputBtn").addEventListener("click", async () => {
+      const ok = await copyText(mainOutput.value);
+      setStatus(ok ? "輸出已複製。" : "複製失敗，請手動複製。", ok ? "success" : "error");
+    });
+
+    document.getElementById("copyPayloadBtn").addEventListener("click", async () => {
+      const ok = await copyText(getPayloadPreviewText());
+      setStatus(ok ? "Payload JSON 已複製。" : "複製失敗，請手動複製。", ok ? "success" : "error");
+    });
+
+    document.getElementById("copyCurlBtn").addEventListener("click", async () => {
+      const ok = await copyText(getCurlText());
+      setStatus(ok ? "cURL 已複製。" : "複製失敗，請手動複製。", ok ? "success" : "error");
+    });
+
+    document.getElementById("copyFetchBtn").addEventListener("click", async () => {
+      const ok = await copyText(getFetchText());
+      setStatus(ok ? "fetch 範例已複製。" : "複製失敗，請手動複製。", ok ? "success" : "error");
+    });
+
+    document.getElementById("copyPythonBtn").addEventListener("click", async () => {
+      const ok = await copyText(getPythonText());
+      setStatus(ok ? "Python requests 範例已複製。" : "複製失敗，請手動複製。", ok ? "success" : "error");
+    });
+
+    document.getElementById("downloadOutputBtn").addEventListener("click", () => {
+      const scope = state.mode === "single" ? state.selectedId : `workflow_${state.selectedId}`;
+      const baseName = safeFilename(`${scope}_${state.view}_${state.payloadTemplate}`);
+
+      if (state.view === "json") {
+        downloadFile(`${baseName}.json`, mainOutput.value, "application/json;charset=utf-8");
+        setStatus("Prompt JSON 已下載。", "success");
+      } else {
+        downloadFile(`${baseName}.txt`, mainOutput.value, "text/plain;charset=utf-8");
+        setStatus("文字輸出已下載。", "success");
+      }
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+
+    document.getElementById("importJsonInput").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      importJsonFile(file);
+      event.target.value = "";
+    });
+
+    refreshAll();
+    setStatus("就緒", "success");
+  </script>
+
+
+</body></html>
