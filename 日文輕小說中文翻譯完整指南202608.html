@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日文輕小說中文翻譯工作流：方法、Prompt 與驗證</title>
+<meta name="description" content="以機器翻譯評測研究為基礎的 AI 輔助日中輕小說翻譯完整方法論，含可直接使用的 Prompt 全集、逐行註解與驗證協議。">
+<style>
+:root{
+  --bg:#fbfaf8;--panel:#fff;--ink:#1b1b1e;--ink2:#4a4a50;--ink3:#78787f;
+  --line:#e5e2dc;--line2:#f0edE8;
+  --ac:#7b2d2d;--ac-s:#f8efef;
+  --ok:#1e6b44;--ok-s:#eef7f2;
+  --bad:#a22c2c;--bad-s:#fdf0ef;
+  --wa:#8a5910;--wa-s:#fdf6e7;
+  --in:#255267;--in-s:#eef4f8;
+  --jp:#2e3c55;--jp-s:#f1f3f8;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC",monospace;
+  --serif:"Noto Serif TC","Source Han Serif TC",Georgia,"Songti TC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+:root{
+  --bg:#15151a;--panel:#1d1d22;--ink:#e9e7e3;--ink2:#b7b4af;--ink3:#8a8783;
+  --line:#32323a;--line2:#28282f;
+  --ac:#e28d8d;--ac-s:#2a1d1d;
+  --ok:#70cf9a;--ok-s:#16241c;
+  --bad:#f18a80;--bad-s:#291a18;
+  --wa:#e1b45e;--wa-s:#251f0e;
+  --in:#80b9d5;--in-s:#142128;
+  --jp:#a9b9d9;--jp-s:#1a1e29;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.2rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+header.hero{border-bottom:1px solid var(--line);background:var(--panel);padding:60px 0 44px}
+.kick{font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ac);font-weight:700}
+.hero h1{font-family:var(--serif);font-size:clamp(1.7rem,4.2vw,2.6rem);line-height:1.32;margin:.55rem 0 .5rem;font-weight:700}
+.hero .sub{color:var(--ink2);font-size:1.02rem;max-width:64ch;margin:0}
+.hero .meta{margin-top:24px;font-size:.85rem;color:var(--ink3);display:flex;flex-wrap:wrap;gap:6px 20px}
+.hero .meta b{color:var(--ink2);font-weight:600}
+
+.layout{display:grid;grid-template-columns:248px 1fr;gap:46px;padding:38px 0 84px}
+@media(max-width:960px){.layout{grid-template-columns:1fr;gap:0}}
+nav.toc{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow-y:auto;font-size:.87rem}
+nav.toc .t{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:4px 10px;color:var(--ink2);text-decoration:none;border-left:2px solid var(--line);line-height:1.5}
+nav.toc a:hover{color:var(--ac);border-left-color:var(--ac);background:var(--ac-s)}
+nav.toc .l2{padding-left:20px;font-size:.83rem;color:var(--ink3)}
+@media(max-width:960px){nav.toc{position:static;max-height:none;border:1px solid var(--line);border-radius:10px;padding:18px;margin:22px 0;background:var(--panel)}}
+
+main{min-width:0}
+section{margin:0 0 3.6rem}
+h2{font-family:var(--serif);font-size:1.5rem;line-height:1.35;margin:3.4rem 0 1.1rem;padding-bottom:.45rem;border-bottom:2px solid var(--ink);font-weight:700}
+h2 .n{color:var(--ac);font-size:.78em;margin-right:.5em;font-variant-numeric:tabular-nums}
+h3{font-size:1.12rem;margin:2.3rem 0 .75rem;font-weight:700;line-height:1.5}
+h3::before{content:"";display:inline-block;width:4px;height:1em;background:var(--ac);margin-right:.55em;vertical-align:-.12em;border-radius:1px}
+h4{font-size:.99rem;margin:1.7rem 0 .55rem;font-weight:700;color:var(--ink2)}
+p{margin:0 0 1rem}
+a{color:var(--ac)}
+em{font-style:normal;background:linear-gradient(transparent 62%,var(--wa-s) 62%);padding:0 .1em}
+ul,ol{margin:0 0 1rem;padding-left:1.5rem}
+li{margin:.32rem 0}
+ul.tight li,ol.tight li{margin:.14rem 0}
+
+.box{border-radius:10px;padding:15px 19px;margin:1.25rem 0;border:1px solid var(--line);background:var(--panel);font-size:.95rem}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.box .lab{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin-bottom:.45rem}
+.box.k{border-left:4px solid var(--ac);background:var(--ac-s)}.box.k .lab{color:var(--ac)}
+.box.w{border-left:4px solid var(--wa);background:var(--wa-s)}.box.w .lab{color:var(--wa)}
+.box.i{border-left:4px solid var(--in);background:var(--in-s)}.box.i .lab{color:var(--in)}
+.box.r{border-left:4px solid var(--ok);background:var(--ok-s)}.box.r .lab{color:var(--ok)}
+
+.ex{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:1.4rem 0;background:var(--panel)}
+.ex>.hd{background:var(--line2);padding:9px 18px;font-size:.81rem;font-weight:800;letter-spacing:.03em;color:var(--ink2);border-bottom:1px solid var(--line)}
+.ex>.bd{padding:4px 18px 14px}
+.row{padding:11px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.tag{display:inline-block;font-size:.71rem;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:4px;margin-bottom:5px}
+.tag.jp{background:var(--jp-s);color:var(--jp)}
+.tag.no{background:var(--bad-s);color:var(--bad)}
+.tag.yes{background:var(--ok-s);color:var(--ok)}
+.tag.mid{background:var(--wa-s);color:var(--wa)}
+.tag.n{background:var(--in-s);color:var(--in)}
+.txt{font-family:var(--serif);font-size:1.05rem;line-height:1.95}
+.txt.j{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",var(--serif);color:var(--jp)}
+.note{font-size:.87rem;color:var(--ink3);margin-top:.45rem;line-height:1.72}
+.note b{color:var(--ink2)}
+mark{background:var(--wa-s);color:inherit;padding:0 .15em;border-radius:2px}
+mark.b{background:var(--bad-s);text-decoration:underline wavy var(--bad) 1px;text-underline-offset:3px}
+mark.g{background:var(--ok-s)}
+
+.tw{overflow-x:auto;margin:1.3rem 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.91rem;background:var(--panel)}
+th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.65}
+thead th{background:var(--line2);font-weight:800;font-size:.81rem;letter-spacing:.02em;white-space:nowrap;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+.nw{white-space:nowrap}
+
+/* prompt block */
+.pb{margin:1.4rem 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.pb>.ph{background:var(--jp);color:#fff;padding:9px 16px;font-size:.8rem;font-weight:800;letter-spacing:.04em;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pb>.ph .hint{font-weight:500;opacity:.82;font-size:.75rem}
+.pb pre{margin:0;border:0;border-radius:0;background:var(--jp-s);max-height:none}
+pre{background:var(--jp-s);border:1px solid var(--line);border-left:4px solid var(--jp);border-radius:8px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:.83rem;line-height:1.72;margin:1.2rem 0;color:var(--ink);white-space:pre;tab-size:2}
+code{font-family:var(--mono);background:var(--line2);padding:.1em .34em;border-radius:3px;font-size:.9em}
+pre code{background:none;padding:0}
+
+.steps{counter-reset:s;list-style:none;padding:0;margin:1.4rem 0}
+.steps>li{counter-increment:s;position:relative;padding:13px 18px 13px 56px;border:1px solid var(--line);border-radius:10px;margin:0 0 9px;background:var(--panel)}
+.steps>li::before{content:counter(s);position:absolute;left:15px;top:13px;width:27px;height:27px;background:var(--ac);color:#fff;border-radius:50%;display:grid;place-items:center;font-size:.83rem;font-weight:800;font-family:var(--mono)}
+.steps>li>b{display:block;font-size:.99rem;margin-bottom:.15rem}
+.steps>li>.d{font-size:.89rem;color:var(--ink2);line-height:1.68}
+
+sup.r{font-size:.67em;vertical-align:super;line-height:0}
+sup.r a{text-decoration:none;font-weight:700;padding:0 .08em}
+ol.refs{font-size:.85rem;color:var(--ink2);line-height:1.72;padding-left:1.8rem}
+ol.refs li{margin:.48rem 0}
+ol.refs li:target{background:var(--wa-s);border-radius:4px}
+hr.d{border:0;border-top:1px solid var(--line);margin:2.8rem 0}
+.rule{text-align:center;color:var(--ink3);letter-spacing:.6em;margin:2.6rem 0}
+footer{border-top:1px solid var(--line);background:var(--panel);padding:30px 0;font-size:.84rem;color:var(--ink3)}
+@media print{nav.toc{display:none}.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+<div class="kick">Japanese → Traditional Chinese · Light Novel · AI-Assisted Workflow</div>
+<h1>日文輕小說中文翻譯工作流<br>方法、Prompt 與驗證</h1>
+<p class="sub">一份以機器翻譯評測研究為基礎、可直接執行也可自行改造的完整方法論。重點不在「照著做」，而在說清楚<strong>每一條規則背後的失效模式</strong>——知道規則在防什麼，你才能替換成適合自己作品的版本。</p>
+<div class="meta">
+<span><b>語向</b> 日 → 繁體中文</span>
+<span><b>文類</b> 輕小說・網路小說</span>
+<span><b>前置</b> 不需程式能力（§6、§11 除外）</span>
+<span><b>核心產出</b> 可複製的 Prompt 全集（§5）</span>
+</div>
+</div>
+</header>
+
+<div class="wrap"><div class="layout">
+
+<nav class="toc">
+<p class="t">目錄</p>
+<ol>
+<li><a href="#s0">0 · 怎麼用這份指南</a></li>
+<li><a href="#s0a" class="l2">最小可行版本</a></li>
+<li><a href="#s1">1 · 品質框架：信・達・切</a></li>
+<li><a href="#s2">2 · 六個研究發現如何決定設計</a></li>
+<li><a href="#s3">3 · 六大難點與詳例</a></li>
+<li><a href="#s31" class="l2">3.1 主語與視點</a></li>
+<li><a href="#s32" class="l2">3.2 擬聲擬態詞</a></li>
+<li><a href="#s33" class="l2">3.3 結構轉換</a></li>
+<li><a href="#s34" class="l2">3.4 役割語與語域</a></li>
+<li><a href="#s35" class="l2">3.5 文化詞</a></li>
+<li><a href="#s36" class="l2">3.6 排版符號層</a></li>
+<li><a href="#s4">4 · 設定包（完整 JSON）</a></li>
+<li><a href="#s5">5 · Prompt 全集</a></li>
+<li><a href="#s51" class="l2">5.1 場景宣告</a></li>
+<li><a href="#s52" class="l2">5.2 盲譯</a></li>
+<li><a href="#s53" class="l2">5.3 融合裁決</a></li>
+<li><a href="#s54" class="l2">5.4 潤色</a></li>
+<li><a href="#s55" class="l2">5.5 全章統稿</a></li>
+<li><a href="#s56" class="l2">5.6 帶錨點的反思</a></li>
+<li><a href="#s57" class="l2">5.7 MQM-lite 標註</a></li>
+<li><a href="#s58" class="l2">5.8 失效 → 補丁對照</a></li>
+<li><a href="#s6">6 · 機械 QA（regex 清單）</a></li>
+<li><a href="#s7">7 · 十步流程總覽</a></li>
+<li><a href="#s8">8 · 專項場景</a></li>
+<li><a href="#s9">9 · 驗證：怎麼知道變好了</a></li>
+<li><a href="#s10">10 · 成本分流</a></li>
+<li><a href="#s11">11 · 翻譯記憶與 RAG</a></li>
+<li><a href="#s12">12 · 工具與法律邊界</a></li>
+<li><a href="#sq">速查表</a></li>
+<li><a href="#refs">參考來源</a></li>
+</ol>
+</nav>
+
+<main>
+
+<!-- ═══════ 0 ═══════ -->
+<section id="s0">
+<h2><span class="n">00</span>怎麼用這份指南</h2>
+
+<p>這套流程的底層假設只有一句：<strong>AI 翻譯不是「平均不夠好」，而是「在可預測的位置系統性失效」。</strong></p>
+
+<p>它不會每句都平庸——它會譯出九十句漂亮的中文，然後在第九十一句把說話者搞反、把「給你」譯成「做給你」、或憑空補上一個原文沒有的心理描寫。而這第九十一句，讀起來往往和其他九十句一樣流暢，所以你不會發現。</p>
+
+<p>因此整套流程的設計目標<strong>不是拉高平均分，是降低崩壞率並讓崩壞可被定位</strong>。每一步都在做同一件事：在模型會失手的地方，放一個外部參照物。</p>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">已知失效模式</th><th>本流程的對策</th><th class="nw">在哪一節</th></tr></thead>
+<tbody>
+<tr><td>主語／說話者判錯，整段崩壞</td><td>場景宣告（視點＋在場名單）＋判定區與譯文區分離</td><td>§3.1 §5.1 §5.2</td></tr>
+<tr><td>推理越長越自我說服，加詞、平庸化</td><td>CoT 限定於「有唯一答案的判定」，不用於選詞與文采</td><td>§2 §5.2</td></tr>
+<tr><td>潤色時偷偷改動原意</td><td>潤色階段原文必須在場＋改動須附原文依據</td><td>§5.4</td></tr>
+<tr><td>評判自己的譯稿時偏袒自己</td><td>草稿匿名＋每批洗牌＋裁決者非起草者</td><td>§2 §5.3</td></tr>
+<tr><td>只在候選之間挑選，品質上限＝最好的候選</td><td>裁決給第四選項「另擬新譯」</td><td>§5.3</td></tr>
+<tr><td>逐段都不錯，全篇術語漂移、接縫明顯</td><td>全章統稿（清空所有評語重讀）</td><td>§5.5</td></tr>
+<tr><td>靜默漏句漏段，肉眼看不出</td><td>機械 QA：段落數比對＋編號連續性</td><td>§6</td></tr>
+<tr><td>風格被磨成「安全的書面中文」</td><td>把品質第三維度定為「切（貼合語域）」而非「雅（更美）」</td><td>§1</td></tr>
+<tr><td>不知道流程到底有沒有變好</td><td>MQM-lite 計分＋盲測；禁用 BLEU</td><td>§9</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s0a">最小可行版本：如果你只做三件事</h3>
+
+<p>完整流程成本約為單次翻譯的五到七倍。如果你不打算全跑，以下三件事的投報率遠高於其他所有步驟，而且彼此獨立：</p>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">優先</th><th>做什麼</th><th>為什麼是這三個</th></tr></thead>
+<tbody>
+<tr><td><b>①</b></td><td><b>設定包</b>（術語表＋人稱映射＋語域規格）<br><span class="note">§4</span></td><td>它同時解決譯名不一致、角色語氣漂移、粗度誤升級三類問題，成本一次性，效益持續整部作品</td></tr>
+<tr><td><b>②</b></td><td><b>場景宣告</b>（視點人物＋在場名單）<br><span class="note">§5.1</span></td><td>把「主語推斷」從機率問題變成對照問題。這是單位成本最低、效果最明顯的一步，寫五行字換掉整章的主語風險</td></tr>
+<tr><td><b>③</b></td><td><b>機械 QA</b>（段落數＋術語掃描＋標點）<br><span class="note">§6</span></td><td>不需要 AI、不需要判斷力、可完全自動、抓的是最難用肉眼發現的錯誤（漏段）。<b>整份指南裡唯一「免費且永遠有效」的部分</b></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box k">
+<span class="lab">建議的成長路徑</span>
+<p>先只做這三件事，跑三到五章，用 §9 的 MQM-lite 記錄錯誤類型。<strong>你的錯誤分布會告訴你下一步該加哪個步驟</strong>——如果錯誤集中在說話者，加多模型裁決（§5.3）；如果集中在超譯，加獨立潤色階段（§5.4）；如果集中在一致性，加全章統稿（§5.5）。</p>
+<p style="margin-bottom:0">不要一次全部套用。你會不知道是哪一步在起作用，也不知道該調哪裡。</p>
+</div>
+</section>
+
+<!-- ═══════ 1 ═══════ -->
+<section id="s1">
+<h2><span class="n">01</span>品質框架：信・達・切</h2>
+
+<p>嚴復在《天演論・譯例言》提出「譯事三難：信、達、雅」<sup class="r"><a href="#r22">[22]</a></sup>，這是中文翻譯討論的共同起點。這套流程沿用三分法，但把第三個維度換成「<strong>切</strong>」。理由有三層，而且都是實務層面的。</p>
+
+<h4>一、「雅」的歷史語境不可移植</h4>
+<p>嚴復的「雅」在原始語境指的是採用先秦字法句法，服務的是當時的士大夫讀者。它從來不是普世的「更美」。輕小說的文體特徵恰恰相反——短句、高對話比、口語化敘述、快節奏。「輕」是它的定義性屬性。把「雅」設為潤色目標，是範疇錯誤。</p>
+
+<h4>二、它會加速一個已知的技術缺陷</h4>
+<p>研究明確指出，現代 LLM 擅長產生流暢忠實的譯文，卻難以保留作者的獨特風格，經常產出語義正確但泛化平庸的輸出<sup class="r"><a href="#r13">[13]</a></sup>。這個「向平均值回歸」是模型的預設行為。若你在 prompt 裡再寫上「請追求優雅」，等於親手踩油門。</p>
+
+<h4>三、它不可否證</h4>
+<p>因為詞彙抽象又高階，模型很擅長生成「此譯較為典雅流暢」這類無法檢驗的評語。<strong>評語一旦抽象化，整套流程就退化成儀式</strong>——看起來被審查過，實際沒有驅動任何決策。</p>
+
+<div class="box k">
+<span class="lab">關鍵差別</span>
+<p><strong>「雅」有唯一方向（越美越好），「切」沒有。</strong>切只有貼合與不貼合。這讓第三維度變成可判斷的東西：問「原文是這個調嗎」，而不是問「這樣好不好聽」。</p>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">維度</th><th>檢查什麼（每條診斷都必須能指出具體字詞）</th></tr></thead>
+<tbody>
+<tr><td><b>信</b><br><span class="note">Accuracy</span></td><td>漏譯｜擅自增譯｜誤譯｜數字單位日期｜否定與範圍｜情態（義務／建議／許可 的分野）｜<strong>主語與視點方向</strong>｜指代對象｜授受方向｜術語是否符合設定包</td></tr>
+<tr><td><b>達</b><br><span class="note">Fluency</span></td><td>翻譯腔（「的」字串、長定語前置、濫用被動、「進行／性／一個」冗贅）｜斷句與句長｜邏輯關係是否顯化｜能否一次讀懂</td></tr>
+<tr><td><b>切</b><br><span class="note">Register fit</span></td><td>語域是否與原文<strong>匹配</strong>（正式／口語／粗俗／戲謔）｜是否符合輕小說文類慣例｜作者聲音與角色聲音是否保留｜<strong>成語密度與語氣詞密度是否失控</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="ex">
+<div class="hd">📝 示例 1-A｜同一句四譯：好壞取決於原文是什麼作品</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">彼女は頬を赤らめながら、そっと手紙を差し出した。</div></div>
+
+<div class="row"><span class="tag no">譯 1｜信已破損</span>
+<div class="txt">她一邊<mark class="b">使臉頰變紅</mark>，一邊悄悄地把信件<mark class="b">伸了出來</mark>。</div>
+<p class="note"><b>信 ✗</b>「使臉頰變紅」把不由自主的臉紅讀成刻意動作，這是<strong>語義錯誤</strong>，不是文采問題。<br><b>達 ✗</b>「一邊…一邊」硬套 <code>ながら</code>；「伸出來」是動作的物理描述，中文遞交物品不這樣說。</p></div>
+
+<div class="row"><span class="tag yes">譯 2｜信達達成</span>
+<div class="txt">她紅著臉，悄悄把信<mark>遞了出去</mark>。</div>
+<p class="note"><b>信 ✓ 達 ✓</b> <code>そっと</code> 已由「悄悄」承接，無遺漏。這是一份合格譯文。</p></div>
+
+<div class="row"><span class="tag mid">譯 3｜看起來更美，實則動了「信」</span>
+<div class="txt">她<mark class="b">雙頰泛起紅暈</mark>，輕輕地將那封信<mark class="b">遞了過來</mark>。</div>
+<p class="note"><b>兩處隱形變動：</b><br>
+① <b>指向被改了。</b>「遞出去」→「遞過來」是<strong>視點（deixis）反轉</strong>。原文 <code>差し出した</code> 本身不含方向，方向必須由「敘事者是誰、站在哪裡」決定。若本章是第三人稱旁觀，「過來」憑空把敘事者拉進場——這是信的層級變動，不是雅的加分。<br>
+② <b>語域被拉高了。</b>「雙頰泛起紅暈」是純文學散文的說法。若原作是第一人稱口語的校園喜劇，這句話讓角色瞬間換了一本書。</p></div>
+
+<div class="row"><span class="tag n">判決</span>
+<p class="note" style="margin-top:2px">
+・原作是<b>抒情向、第三人稱、文體較重</b>，且敘事者確實是收信人 → <b>譯 3 最佳</b>。<br>
+・原作是<b>第一人稱、口語、節奏快</b>的輕小說 → <b>譯 2 最佳，譯 3 屬於「不切」</b>。<br><br>
+<b>這就是為什麼設定包（§4）裡必須寫明「文體語域」。</b>沒有這一欄，模型只能猜；而它的預設猜法是「往書面靠」。</p></div>
+</div>
+</div>
+
+<div class="box w">
+<span class="lab">診斷紀律（貫穿全流程的硬規則）</span>
+<p>要求模型每條評語都<strong>引用原文的具體字詞</strong>並指出<strong>具體缺陷類型</strong>。禁止只寫「更生動」「更有畫面感」「更具文學性」。</p>
+<p style="margin-bottom:0">抽象褒貶是事後合理化，不是診斷。它不會改善輸出，只會讓輸出看起來像被檢查過。</p>
+</div>
+</section>
+
+<!-- ═══════ 2 ═══════ -->
+<section id="s2">
+<h2><span class="n">02</span>六個研究發現如何決定設計</h2>
+
+<p>這一節說明流程中最反直覺的幾個選擇是從哪來的。如果你想自己改造流程，<strong>這是最該讀的一節</strong>——知道哪些設計是有實證支撐的、哪些只是我的建議。</p>
+
+<h3>發現一：多模型共識買的是保險，不是天賦</h3>
+
+<p>提出「多模型共識翻譯」的研究，其立論是：最佳的翻譯模型<strong>因輸入內容而異</strong>，模型在處理特定語境與表達上各有強弱，因此單一 SOTA 模型無法始終保證最高品質<sup class="r"><a href="#r1">[1]</a></sup>。這一點成立。</p>
+
+<div class="box r">
+<span class="lab">但要看清實際數據</span>
+<p>該研究的日→中自動評估：共識法 MetricX <b>2.445</b> / XCOMET <b>0.871</b>；三個單模型分別為 2.547 / 0.859、2.483 / 0.870、2.476 / 0.871。<strong>共識法在 MetricX 勝出，但 XCOMET 與最強的單模型持平</strong>（未標註統計顯著差異）。日→英方向亦有類似情形<sup class="r"><a href="#r1">[1]</a></sup>。</p>
+<p style="margin-bottom:0"><b>設計含意：</b>不要期待共識法讓每句都變好。它的價值在<strong>降低崩壞率</strong>——而這正好對應輕小說翻譯最痛的問題（偶爾整段全錯）。因此 §10 的成本分流是合理的：對不會崩壞的段落，多模型是浪費。</p>
+</div>
+
+<h3>發現二：歧異點是最值錢的副產品</h3>
+
+<p>兩三個模型譯得一樣的地方，大概率沒問題。譯得不一樣的地方，往往正是原文有歧義、術語不確定、或某個模型漏譯的位置。</p>
+
+<p>這相當於免費得到一張<strong>難度地圖</strong>。WMT 2025 的通用翻譯任務也採用「難度取樣」建立更具挑戰性的測試集<sup class="r"><a href="#r18">[18]</a></sup>——同樣的邏輯：把有限資源投在難的地方。<strong>你的人工審閱時間應該完全依這張地圖分配</strong>（§5.8、§10）。</p>
+
+<h3>發現三：推理不是萬用開關，強行延長會變差</h3>
+
+<p>這是最反直覺的一項，也是本流程與多數 AI 翻譯教學分歧最大的地方。</p>
+
+<div class="tw">
+<table>
+<thead><tr><th>研究發現</th><th class="nw">來源</th></tr></thead>
+<tbody>
+<tr><td>目前的推理<strong>會在多個推理模型與語言上降低翻譯品質</strong>。分析指出推理軌跡結構高度線性，缺乏修正、自我校正與替代方案探索；因此需要<strong>依翻譯難度動態調整推理長度</strong>的結構化框架</td><td><sup class="r"><a href="#r4">[4]</a></sup></td></tr>
+<tr><td>強迫模型在自己的停止點之外繼續推理，會引入噪音、重複或不相關的推理步驟，<strong>最終損害翻譯品質</strong></td><td><sup class="r"><a href="#r5">[5]</a></sup></td></tr>
+<tr><td>效果<strong>高度依賴基座模型</strong>：強模型在鼓勵推理時提升最大，但基線較弱的模型被要求推理時<strong>所有指標都下降</strong></td><td><sup class="r"><a href="#r6">[6]</a></sup></td></tr>
+<tr><td>跨所有推理方法都觀察到頻繁的<strong>不忠實推理</strong>。列舉的失效模式包括：對讀者知識的不現實假設、僵化遵守規則導致不自然的翻譯、過度聚焦複雜術語而犧牲整體脈絡、<strong>偶爾誤導的批評導致更差的翻譯結果</strong></td><td><sup class="r"><a href="#r7">[7]</a></sup></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box k">
+<span class="lab">設計含意：把 CoT 從全域開關改成局部工具</span>
+<p>推理應該用在<strong>有唯一正確答案、需要外部證據支撐的判定問題</strong>上；不應該用在選詞、節奏、文采這類<strong>沒有唯一解</strong>的問題上——因為推理越長，模型越容易自我說服、加詞、把獨特表達磨成安全表達。</p>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">✓ 該推理（判定）</th><th class="nw">✗ 不該推理（品味）</th></tr></thead>
+<tbody>
+<tr>
+<td>・說話者是誰<br>・省略主語補足誰<br>・指代詞指向什麼<br>・授受與方向（來／去、過來／過去）<br>・慣用語／雙關／諺語的識別<br>・敬語層級推斷人物關係<br>・數字、時態、否定範圍核對<br>・術語表比對</td>
+<td>・哪個同義詞更好<br>・句子節奏與斷句<br>・成語要不要用<br>・「這樣是否更有畫面感」<br>・角色語氣詞的具體選用<br>・任何形式的「文采評分」</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p>這個劃分在 prompt 層面的落實方式是<strong>把輸出切成「判定區」與「譯文區」</strong>，並明確寫「判定完畢即停止推理」。完整寫法見 §5.2，效果對照見示例 2-A。</p>
+
+<div class="ex">
+<div class="hd">📝 示例 2-A｜全域 CoT vs 限定 CoT，同一段的實際差別</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">「今日はありがとう。おかげで助かったよ」<br>「……べ、別に。たまたま通りかかっただけだし」</div></div>
+
+<div class="row"><span class="tag no">配置 1：讓模型全程推理</span>
+<pre style="margin:.55rem 0"><code>推理：第一句表達感謝，語氣溫和 → 蒂亞。
+第二句「べ、別に」是結巴否定，典型傲嬌 → 艾德。
+艾德設定為豪爽直白，語氣應該更強烈，
+自稱可用「老子」，句尾加「啦」增強隨意感。
+第一句的「よ」應轉為「喔」以體現溫柔。</code></pre>
+<div class="txt"><mark class="b">蒂亞：</mark>「今天真的謝謝你<mark class="b">呢</mark>。多虧有你才得救了<mark class="b">喔</mark>。」<br><mark class="b">艾德：</mark>「……才、才沒有。只是<mark class="b">老子</mark>剛好路過而已<mark class="b">啦</mark>。」</div>
+<p class="note">
+<b>問題 1：說話者標籤污染了譯文本體。</b>這是劇本不是小說。原文沒有這些標籤，交付前必須移除——但若流程沒規定何時移除，殘留幾乎必然發生，而且無法用簡單規則自動清除（角色名後接冒號在正常對話中也會出現）。<br>
+<b>問題 2：語域自相打架。</b>「老子」＋「啦」是矛盾組合：前者粗俗攻擊性，後者輕軟撒嬌。而 <code>俺</code> 是輕小說男主的<strong>無標記預設第一人稱</strong>——它在日文裡不引人注意，譯成「老子」卻極其醒目。<br>
+<b>問題 3：推理跑進了不該跑的區域。</b>「語氣應該更強烈」「以體現溫柔」不是判定，是品味。模型在這裡的推理只是在為加料找理由。<br>
+<b>問題 4：語氣詞密度失控。</b>兩句話塞了「呢／喔／啦」三個。日文可以每句都帶役割語標記，中文照搬就變成模仿秀。</p></div>
+
+<div class="row"><span class="tag yes">配置 2：判定與譯文分離</span>
+<pre style="margin:.55rem 0"><code>===== JUDGE =====
+J1 說話者
+  句1：表達感謝 + 對象為在場者
+       → 依場景宣告在場名單，蒂亞。信心 HIGH
+  句2：「べ、別に」為對前句的否認式回應
+       → 被感謝者，即艾德。信心 HIGH
+J3 指代：「おかげで」的受益來源＝艾德。無歧義。
+J5 慣用：「通りかかった」＝（恰巧）路過。非「經過某地」。
+J8 術語表：無命中條目。
+（判定結束）
+
+===== TRANSLATION =====</code></pre>
+<div class="txt">「今天謝謝你，多虧有你我才沒事。」<br>「……才、才沒有。我只是剛好路過。」</div>
+<p class="note">
+<b>① 判定與譯文物理分離。</b>譯文區可直接抽取，段落數與原文相等，可程式核對。<br>
+<b>② 說話者資訊用於「正確補足主語與人稱」，而非「加上標籤」。</b>這是 CoT 在此處的唯一任務。<br>
+<b>③ 語氣標記留白。</b>兩人的區別已由句式承載——蒂亞是完整的道謝句，艾德是斷續的否認句。硬加語氣詞是<strong>用註解取代表演</strong>。<br>
+<b>④ 若確實需要強化角色語氣</b>，交給潤色階段（§5.4）在<u>有原文對照</u>的條件下處理，並受密度上限約束。</p></div>
+</div>
+</div>
+
+<h3>發現四：LLM 當評審有三個可量化的偏誤</h3>
+
+<p>當你讓一個模型評判多份候選譯文，你就進入了 LLM-as-judge 的領域。這裡有三個已被量化的系統性偏誤，而三個都有零成本的對策。</p>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">偏誤</th><th>研究發現</th><th>對策</th></tr></thead>
+<tbody>
+<tr><td><b>自我偏好</b></td><td>模型偏袒自己的生成內容，且<strong>在自我精修流程中會被放大</strong>——這類流程提升流暢度與連貫性，同時強化模型對自身輸出的偏好<sup class="r"><a href="#r8">[8]</a><a href="#r9">[9]</a></sup></td><td>草稿全部匿名（含裁決模型自己那份）；盡量由<strong>未參與起草</strong>的模型裁決</td></tr>
+<tr><td><b>位置偏誤</b></td><td>模型傾向偏好提示中特定位置的候選。此偏誤非隨機，且<strong>在候選品質接近時最嚴重</strong>；重排順序可緩解<sup class="r"><a href="#r10">[10]</a></sup></td><td>標為「譯本 A/B/C」，<strong>每批重新隨機排序</strong>；關鍵段落正反序各跑一次比對</td></tr>
+<tr><td><b>不忠實推理</b></td><td>推理品質分數<strong>並不可靠地對應</strong>翻譯品質<sup class="r"><a href="#r7">[7]</a></sup></td><td>裁決理由必須引用原文具體字詞；<strong>理由與結論不符即視為警訊，排入人工佇列</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box i">
+<span class="lab">「不忠實推理」長什麼樣</span>
+<p>一個會真實出現的裁決理由：</p>
+<p style="font-family:var(--serif);padding-left:1em;border-left:3px solid var(--line);margin:.7rem 0">「<code>ボロボロ</code> 譯為『遍體鱗傷』比『渾身是傷』更精確，因為 <code>ボロボロ</code> 包含衣物破損的意象。」</p>
+<p style="margin-bottom:0">結論可能沒錯（戰鬥場面「遍體鱗傷」力度更合），但<strong>理由是編造的</strong>——「遍體鱗傷」完全不含衣物破損義。若真要處理衣物意象，該寫「衣衫破爛、渾身是傷」。<br><br>這種「結論碰巧對、理由完全錯」的裁決最危險：它會在下一段導致錯誤的類推，而你因為結論對了而不會去查。<strong>這就是要求「引用具體字詞」的真正原因——它把理由拉回可否證的位置。</strong></p>
+</div>
+
+<h3>發現五：融合優於選擇</h3>
+
+<p>研究上這兩件事有明確區分：<strong>選擇式</strong>（Best-of-N：從候選中挑最好的一個）的輸出<strong>無法超越最佳原始候選</strong>；<strong>融合式</strong>（Fusion-of-N：由 judge 聚合候選池中不同的優勢、合成新輸出）在機器翻譯等多語任務上優於前者<sup class="r"><a href="#r3">[3]</a></sup>。</p>
+
+<p>落實方式就是在裁決 prompt 裡明文給出第四選項。這一行字的差別，決定了品質天花板：</p>
+
+<pre><code>✗ 「在兩份草稿中選取更準確的表達，綜合出最終版本。」
+   → 天花板 = max(A, B)
+
+✓ 「逐句裁決，四個選項：
+     (a) 採用譯本 A 的處理
+     (b) 採用譯本 B 的處理
+     (c) 融合兩者的不同優點
+     (d) 【若兩者皆不理想，直接另擬新譯】
+   嚴禁在兩個錯誤選項之間折衷取中。」
+   → 天花板解除</code></pre>
+
+<h3>發現六：段落層級優於句子層級，但關鍵是「結構化」而非「更多」</h3>
+
+<p>研究顯示，在所有情況下段落層級翻譯產生的錯誤都比句子層級少，說明模型確實利用了篇章脈絡——<strong>但關鍵錯誤依然持續存在</strong><sup class="r"><a href="#r11">[11]</a></sup>。另有研究指出，<strong>結構化且有選擇性的脈絡</strong>（而非更多脈絡）才是關鍵<sup class="r"><a href="#r12">[12]</a></sup>。也有架構讓模型先完整讀過原文，再以多輪對話逐段翻譯<sup class="r"><a href="#r21">[21]</a></sup>。</p>
+
+<div class="box k">
+<span class="lab">設計含意：按場景切分，不按段數切分</span>
+<p>固定「每次 5 段」會在任意處切斷場面，製造接縫。<strong>場景是天然的語義單位，也是視點與在場人物穩定的單位</strong>——它同時滿足上述兩個發現。</p>
+<p style="margin-bottom:0">而「結構化脈絡」在本流程中的具體形式，就是<strong>場景宣告</strong>（§5.1）：與其塞十段前文讓模型自己推，不如直接宣告五行事實。</p>
+</div>
+</section>
+
+<!-- ═══════ 3 ═══════ -->
+<section id="s3">
+<h2><span class="n">03</span>六大難點與詳例</h2>
+
+<h3 id="s31">3.1 主語與視點（最高優先級）</h3>
+
+<p>日文高度依賴語境推斷主語，這是 AI 日中翻譯最容易整段崩壞的位置。而最高槓桿的對策<strong>不是讓模型更用力推理，是直接把答案給它</strong>。</p>
+
+<div class="ex">
+<div class="hd">📝 示例 3-A｜四句連續省略主語，且中途換人</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">剣を構えて、一歩前に出た。<br>「下がれ！」<br>振り返ると、微笑んでいた。<br>「大丈夫。信じてる」</div></div>
+
+<div class="row"><span class="tag no">典型誤譯</span>
+<div class="txt"><mark class="b">她</mark>架起劍，向前踏出一步。<br>「退後！」<br>回頭一看，<mark class="b">她</mark>在微笑。<br>「沒關係。我相信你。」</div>
+<p class="note">模型把四句主語全當成同一人。實際上第 1–2 句是艾德在保護蒂亞，第 3–4 句是蒂亞在微笑與鼓勵艾德。<strong>主語在第 3 句換人了</strong>，線索藏在 <code>振り返る</code>：回頭的人在前方，被看見的人在後方。</p></div>
+
+<div class="row"><span class="tag yes">正確處理</span>
+<div class="txt">艾德舉起劍，向前踏出一步。<br>「退後！」<br>他回頭一看，蒂亞正微笑著。<br>「沒事的。我相信你。」</div>
+<p class="note">關鍵是把 <code>振り返る</code> 的<b>動作者</b>與<b>被看見者</b>分開。有了在場人物表，這一步不需要推理，只需要對照——<strong>而對照的可靠度遠高於推理</strong>。</p></div>
+</div>
+</div>
+
+<div class="box w">
+<span class="lab">⚠ 主語顯化不能設為預設值</span>
+<p>「一律補上主語」有兩個不可逆的風險：</p>
+<p><strong>① 中文人稱代詞強制標記性別。</strong>日文的 <code>お前</code>、<code>あの人</code>、<code>あいつ</code>、<code>その人物</code> 不帶性別；中文的「他／她」「你／妳」帶。在有性別詭計、身份謎團或敘述性詭計的作品裡，<strong>補主語等於劇透</strong>，而且無法回收。</p>
+<p><strong>② 作者可能刻意省略主語。</strong>懸疑、反轉、恐怖節拍經常靠「不說是誰」運作。強制顯化會直接拆掉敘事裝置。</p>
+<p style="margin-bottom:0"><strong>對策：</strong>設定包與場景宣告中加兩個硬欄位——<code>性別可顯化</code>、<code>刻意曖昧・禁止補主語</code>，並在 prompt 中設為<strong>最高優先規則，凌駕通順要求</strong>（見 §5.2 的 R4）。</p>
+</div>
+
+<h4>不顯化性別的五種手段</h4>
+<div class="tw">
+<table>
+<thead><tr><th class="nw">手段</th><th>例（原文 <code>あの人はまた来た</code>，性別不可顯化）</th></tr></thead>
+<tbody>
+<tr><td>用姓名</td><td>「那位旅人又來了。」</td></tr>
+<tr><td>用稱號／職業</td><td>「那名訪客又來了。」</td></tr>
+<tr><td>改寫語序（主語後置或省略）</td><td>「又來了——還是那個人。」</td></tr>
+<tr><td>被動化／無主句</td><td>「門又被推開了。」（若上下文足夠）</td></tr>
+<tr><td>用「對方」「那人」</td><td>「對方又出現了。」</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s32">3.2 擬聲擬態詞：用決策樹，不要用對照表</h3>
+
+<p>網路上流傳的擬聲詞對照表（<code>ドキドキ</code> → 心頭一跳）會製造新問題，因為它抹掉了三個決定性的變數。</p>
+
+<div class="ex">
+<div class="hd">📝 示例 3-B｜為什麼固定對照表會出錯</div>
+<div class="bd">
+<div class="row"><span class="tag n">案例 A：<code>ドキドキ</code> 的「體」被抹掉了</span>
+<p class="note" style="margin-top:2px">
+常見對照表判定：「撲通撲通」＝過度童趣（✗），「心頭一跳」＝推薦（✓）。<strong>兩者都不成立。</strong><br><br>
+① <b>「撲通撲通」沒有問題。</b>「心臟撲通撲通地跳」是繁中輕小說完全標準的說法，在戀愛喜劇場面優於「心跳驟然加速」（後者偏醫學／書面語域）。<br>
+② <b>更嚴重的是體（aspect）不符。</b><code>ドキドキ</code> 是<strong>持續反覆</strong>，「心頭一跳」是<strong>瞬間單次</strong>——後者對應的是 <code>ドキン</code> / <code>ドクン</code>。<br><br>
+<b>三者必須譯得不同：</b><br>
+　<code>ドキドキ</code>（持續）→ 心臟跳得很快 / 撲通撲通<br>
+　<code>ドクン</code>（瞬間）→ 心臟猛地一跳<br>
+　<code>ドキッ</code>（瞬間＋驚）→ 心頭一驚 / 胸口一緊</p></div>
+
+<div class="row"><span class="tag n">案例 B：<code>シーン</code> 的最佳解不是「詞」</span>
+<p class="note" style="margin-top:2px">
+常見對照表推薦「鴉雀無聲 / 萬籟俱寂」。但「萬籟俱寂」是<strong>自然夜景</strong>語域（萬籟＝自然界一切聲響），而 <code>シーン</code> 在輕小說裡絕大多數用於<strong>搞笑冷場</strong>。<br><br>
+更關鍵的是：<code>シーン</code> 是著名的「<strong>無聲的擬聲</strong>」——它描寫的是聲音的<u>缺席</u>。因此最佳處理往往<strong>不是找詞，而是用排版</strong>：<br>
+　・「…………」（獨立一行）<br>
+　・空一行<br>
+　・「空氣瞬間凍結。」<br>
+　・直接省略，讓對話的空白自己說話<br><br>
+<b>對照表結構上無法表達「這裡不該用詞」。</b></p></div>
+</div>
+</div>
+
+<h4>決策樹：先判斷三個變數，再選策略</h4>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">變數</th><th>選項</th><th>如何影響策略</th></tr></thead>
+<tbody>
+<tr><td><b>① 語域</b></td><td>敘述文 / 角色心聲 / 獨立音效行 / 對話內</td><td>獨立音效行 → 中文擬聲；敘述文 → 副詞化或動詞化；對話內 → 口語化，避免成語</td></tr>
+<tr><td><b>② 體</b></td><td>瞬間單次 / 持續 / 反覆 / 狀態</td><td>決定用「一…」「不住地」「個不停」還是形容詞。<b>選錯體是「信」的錯誤，不是風格問題</b></td></tr>
+<tr><td><b>③ 本作頻率</b></td><td>高頻（每章多次）/ 低頻</td><td><strong>高頻詞絕不能每次都用成語</strong>。需備 2–3 個變體輪替，否則整卷出現機械重複</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">策略</th><th>適用</th><th>例</th></tr></thead>
+<tbody>
+<tr><td><b>副詞化</b></td><td>敘述中修飾動作，原文不強調聲音</td><td><code>ガッ</code>→猛然｜<code>サッ</code>→倏地｜<code>ふらり</code>→晃了一下</td></tr>
+<tr><td><b>動詞化</b></td><td>擬態詞本身就是狀態描寫</td><td><code>ドキドキ</code>→（心臟）跳得很快｜<code>ガタガタ</code>→抖個不停</td></tr>
+<tr><td><b>中文擬聲</b></td><td>音效獨立成行、需要衝擊力</td><td><code>ガシャーン</code>→哐啷｜<code>ドカーン</code>→轟隆｜<code>ガキンッ</code>→鏗鏘</td></tr>
+<tr><td><b>成語化</b></td><td><strong>低頻</strong>且該處確實是高潮</td><td><code>ギリギリ</code>→千鈞一髮<br><span class="note">★ 但 <code>ギリギリ</code> 也常指「勉強、剛好」，此時應譯「勉強」「差一點」「剛好趕上」。同一詞兩義，不可固定對照</span></td></tr>
+<tr><td><b>標點／排版化</b></td><td>描寫的是聲音或動作的<b>缺席</b></td><td><code>シーン</code>→「…………」或空行｜<code>じーっ</code>→「……」＋視線描寫</td></tr>
+<tr><td><b>省略</b></td><td>中文語境下該資訊已由動詞承載</td><td><code>にこにこ笑う</code>→「笑瞇瞇」已含笑，不需再加「地笑著」</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s33">3.3 結構轉換</h3>
+
+<div class="ex">
+<div class="hd">📝 示例 3-C｜被動句：不要過度矯正</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文 1｜一般受身</span>
+<div class="txt j">先生に褒められて、嬉しかった。</div>
+<div class="txt" style="margin-top:.35rem"><span class="tag no" style="margin:0 .5em 0 0">✗</span>被老師表揚了，很高興。<br><span class="tag yes" style="margin:0 .5em 0 0">✓</span>老師誇了我，我很高興。</div></div>
+
+<div class="row"><span class="tag jp">原文 2｜被害受身（迷惑の受身）</span>
+<div class="txt j">財布を盗まれた。</div>
+<div class="txt" style="margin-top:.35rem"><span class="tag no" style="margin:0 .5em 0 0">✗</span>有人偷了我的錢包。<br><span class="tag yes" style="margin:0 .5em 0 0">✓</span>我的錢包<mark class="g">被偷了</mark>。</div>
+<p class="note"><b>「中文避免被動」講得太絕。</b>被害受身<strong>應該保留「被」</strong>——中文的「被」帶負面義，這裡正好對應。改成主動反而弱化受害感，也把焦點從說話者移到不明的加害者身上。<br><br><b>判準：問「原文的視點在誰身上」。</b>受身常用於<strong>固定視點</strong>（讓焦點留在經驗者身上），機械改主動會在第一人稱敘述中造成視點漂移。</p></div>
+
+<div class="row"><span class="tag jp">原文 3｜授受（てもらう）</span>
+<div class="txt j">ティアに回復魔法をかけてもらった。</div>
+<div class="txt" style="margin-top:.35rem"><span class="tag no" style="margin:0 .5em 0 0">✗</span>被蒂亞施加了回復魔法。<br><span class="tag yes" style="margin:0 .5em 0 0">✓</span>蒂亞替我施了<mark class="g">回復魔法</mark>。</div>
+<p class="note"><code>てもらう</code> 表達「受人恩惠」，是正向的，不能用「被」。<br><br><b>★ 同時注意術語一致性：</b>若設定包登錄的技能名是「回復魔法」，就<strong>不能</strong>在譯文裡改成「治癒魔法」。這類漂移用肉眼很難發現，但機械 QA（§6）一掃就出來。</p></div>
+</div>
+</div>
+
+<div class="ex">
+<div class="hd">📝 示例 3-D｜超長連體修飾的拆分</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">昨日の夜、街で偶然出会った、あの赤い髪の魔法使いの少女が持っていた杖は、伝説の聖杖だった。</div></div>
+
+<div class="row"><span class="tag no">✗ 一句到底</span>
+<div class="txt">昨天晚上在街上偶然遇見的那個紅頭髮的魔法使少女拿著的杖是傳說中的聖杖。</div>
+<p class="note">中文的定語前置容量遠小於日文。連續五個修飾成分堆在中心語前，讀者必須把全部資訊懸在記憶裡才能到達「杖」。</p></div>
+
+<div class="row"><span class="tag yes">✓ 依資訊層次拆句</span>
+<div class="txt">昨天晚上，我在街上偶然遇見了一個紅髮的少女魔法師。她手裡那根法杖，竟然就是傳說中的聖杖。</div>
+<p class="note"><b>拆句的三條規則：</b><br>
+① <b>已知資訊放前句，新資訊放後句。</b>少女是已知（遇見過），聖杖是新資訊（揭露）。<br>
+② <b>用代詞接續</b>（「她手裡那根」），避免重複中心語。<br>
+③ <b><code>だった</code> 的發現義要顯化。</b>此處 <code>だった</code> 帶「原來是」的頓悟感，所以加「竟然就是」。<br><br>
+<b>★ 這不是增譯。</b>判斷增譯的標準是「<strong>原文有沒有這個資訊</strong>」，不是「原文有沒有這個詞」。日文由時態／助詞承載的語氣，中文只能由副詞承載——這是<u>換載體</u>，不是<u>加內容</u>。<br><br>
+但這條允許很容易被濫用，所以在 §5.4 的潤色 prompt 裡，這類改動<strong>必須在輸出中標註依據</strong>，讓你能抽查。</p></div>
+</div>
+</div>
+
+<h3 id="s34">3.4 役割語與語域</h3>
+
+<p>把 <code>ですます</code> 體對應到句尾加「呢」「喔」，是「翻譯腔軟妹音」的直接成因。</p>
+
+<div class="box k">
+<span class="lab">原理</span>
+<p>丁寧語是<strong>語法層的禮貌</strong>。中文沒有動詞級的禮貌變化，所以禮貌必須由<strong>詞彙選擇、句式完整度、稱謂、請求句型</strong>承擔——<strong>不是語尾助詞</strong>。</p>
+</div>
+
+<div class="ex">
+<div class="hd">📝 示例 3-E｜禮貌從哪裡來</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文（後輩尤里 → 前輩艾德）</span>
+<div class="txt j">エド先輩、この任務、一緒に行かせてもらえませんか？</div></div>
+
+<div class="row"><span class="tag mid">△ 靠語氣詞</span>
+<div class="txt">艾德前輩，這個任務，能不能讓我也一起去<mark class="b">呢</mark>？</div>
+<p class="note">常見的說明是「『呢』體現禮貌請求」。<b>但禮貌其實來自「能不能讓我」這個否定疑問句式，跟「呢」無關。</b>「呢」只增加柔軟感——而對男性角色會產生<strong>女性化／幼齡化</strong>的副作用。</p></div>
+
+<div class="row"><span class="tag yes">✓ 靠句式</span>
+<div class="txt">艾德前輩，這次的任務……不知道能不能讓我跟您一起去？</div>
+<p class="note">禮貌度由三個成分共同承擔：<b>「不知道能不能」</b>（迂迴請求）＋<b>「您」</b>（稱謂升級）＋<b>停頓</b>（遲疑，對應 <code>ませんか</code> 的試探）。<strong>一個語氣詞都沒用，禮貌度反而更高。</strong></p></div>
+</div>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">日文語體</th><th>不要只做這件事</th><th>應該由這些承擔</th></tr></thead>
+<tbody>
+<tr><td><code>ですます</code> 體</td><td>加「呢」「喔」</td><td>完整句式、不省略主賓、稱謂（您／前輩）、迂迴請求句型</td></tr>
+<tr><td><code>だぜ / だろ</code></td><td>加「吧」「嘛」</td><td>短句、省略、直陳語序、口語動詞（搞／弄／扛）</td></tr>
+<tr><td><code>ですわ / ですの</code></td><td>句句加「哎呀」</td><td>迴避直接命令、使用「便／倒是／可」等軟化詞、詞彙偏書面</td></tr>
+<tr><td><code>じゃ / のう</code></td><td>加「吶」</td><td>倒裝、「老夫」（低頻）、文言殘留（「不過」「罷了」「倒也」）</td></tr>
+<tr><td><b>尊敬語 / 謙讓語</b></td><td><b>當成一般禮貌處理</b></td><td>這兩者攜帶「<b>誰被抬高</b>」的實質資訊，需靠「貴／敝／承／恕」或改寫語序承載。<b>混同會丟失人物關係資訊，屬於「信」的錯誤</b></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box w">
+<span class="lab">標記密度稀釋原則</span>
+<p>日文可以每句都帶役割語標記（<code>だぜ</code>／<code>ですわ</code>／<code>のじゃ</code>），因為它們是語法化的、低視覺重量的。中文的對應手段（「哎呀」「本小姐」「老夫」「吶」）是<strong>詞彙性的、高視覺重量的</strong>。若每句都加，讀起來是模仿秀。</p>
+<p style="margin-bottom:0"><strong>經驗值：顯化密度約為原文標記的三分之一</strong>，且只在三個位置落點——<strong>角色首次登場、情緒轉折、與同場他人形成語域對比</strong>。<br><span class="note">★ 這個 1/3 是經驗值不是實證數字。請用 §9 的盲測在你的作品上校準。</span></p>
+</div>
+
+<h4>第一人稱：預設不升級粗度</h4>
+<div class="tw">
+<table>
+<thead><tr><th class="nw">日文</th><th class="nw">建議預設</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td><code>俺</code></td><td><b>我</b></td><td>輕小說男主的<strong>無標記</strong>預設。譯成「老子」是把中性升級為粗俗，會改變角色形象。粗獷感應由句式與詞彙承擔</td></tr>
+<tr><td><code>僕</code></td><td><b>我</b></td><td>若需與同場的 <code>俺</code> 角色形成對比，讓 <code>僕</code> 角色句式更完整、用詞更書面</td></tr>
+<tr><td><code>私</code>（男性使用）</td><td><b>我</b></td><td>正式度由句式體現</td></tr>
+<tr><td><code>あたし</code></td><td><b>我</b></td><td>口語感由縮略句式與語氣體現，不需造詞</td></tr>
+<tr><td><code>オレ様 / 我輩 / 拙者 / わし</code></td><td><b>本大爺 / 吾輩 / 在下 / 老夫</b></td><td>這些是<strong>真正有標記</strong>的，可以也應該顯化</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s35">3.5 文化詞：一條判準，三個級別</h3>
+
+<p>最常見的問題不是譯錯，是<strong>不一致</strong>——同一部作品裡 <code>浴衣</code> 保留、<code>花火</code> 歸化、<code>お守り</code> 又保留，判準從未說明。讀者會感覺到混亂但說不出為什麼。</p>
+
+<div class="box k">
+<span class="lab">單一判準</span>
+<p>以「<strong>該詞在本作目標讀者社群中的既有慣用度</strong>」為唯一判準。<strong>一旦決定，寫入設定包並全書鎖定</strong>——不再逐詞即興決定。</p>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">級別</th><th>條件</th><th>處理</th><th>例</th></tr></thead>
+<tbody>
+<tr><td><b>L1</b></td><td>社群已通用，讀者無需解釋</td><td>保留原形</td><td>浴衣、居酒屋、榻榻米、和菓子、結界、修行</td></tr>
+<tr><td><b>L2</b></td><td>中文有對等既有詞，且無資訊損失</td><td>歸化</td><td>花火大会→煙火大會｜お弁当→便當｜先輩→前輩</td></tr>
+<tr><td><b>L3</b></td><td>社群不通用，但直接歸化會丟失文化資訊</td><td>保留＋<b>首次出現加註</b>，之後只用原形</td><td>特定祭典名、地方料理、宗教儀式</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="ex">
+<div class="hd">📝 示例 3-F｜文化場景的完整處理</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">ティアは浴衣姿で現れた。紺色の生地に、白い花の模様が映えていた。<br>「え、えっと……似合ってる？」<br>遠くで花火が上がり始めた。夏祭りの夜は、まだ始まったばかりだった。</div></div>
+
+<div class="row"><span class="tag no">✗ 四處問題</span>
+<div class="txt">蒂亞穿著<mark class="b">和服</mark>出現了。深藍的布料上點綴著白色花朵的圖案。<br>「那、那個……<mark class="b">好看嗎</mark>？」<br>遠處開始放起<mark class="b">煙花</mark>。<mark class="b">夏天節日</mark>的夜晚才剛剛開始。</div>
+<p class="note">① <code>浴衣</code> ≠ 和服（浴衣是夏季簡便款，不能混同，且此處季節資訊靠它承載）｜② <code>え、えっと</code> 的結巴被抹平，害羞的角色資訊消失，屬於<strong>「信」的漏譯</strong>而非風格問題｜③「煙花」是大陸用語，繁中應為「煙火」｜④「夏天節日」不是中文既有詞</p></div>
+
+<div class="row"><span class="tag yes">✓ 依規則處理</span>
+<div class="txt">蒂亞穿著<mark class="g">浴衣</mark>出現了。藏青色的布料上，白色的花紋格外顯眼。<br>「那、那個……好、好看嗎？」<br>遠處的<mark class="g">煙火</mark>開始升空。<mark class="g">夏日祭典</mark>的夜晚才剛剛開始。</div>
+<p class="note">
+<b>浴衣＝L1 保留</b>（ACG 社群通用，且承載季節資訊）<br>
+<b>花火＝L2 歸化</b>為「煙火」（中文有完全對等詞，無損失，並統一為繁中用語）<br>
+<b>夏祭り＝L2 歸化</b>為「夏日祭典」，寫入設定包全書鎖定<br>
+<b>結巴保留。</b>「好、好看嗎」的重複不是贅字，是角色狀態的直接呈現。<br><br>
+<b>★ 注意「煙火開始升空」而非「一朵朵綻放」。</b>原文只寫 <code>上がり始めた</code>（開始升空），沒有寫綻放的形狀。加「一朵朵綻放」是<strong>增譯</strong>，即使它比較美。這正是「切」與「雅」的分別在實務上的樣子。</p></div>
+</div>
+</div>
+
+<h3 id="s36">3.6 排版符號層</h3>
+
+<p>這一層完全可以自動檢查，是整份指南裡最便宜的品質收益。決定一次，寫成 regex，永久生效。</p>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">項目</th><th>規則</th><th class="nw">可自動查</th></tr></thead>
+<tbody>
+<tr><td>引號</td><td>外層「」，內層『』。全書一致，不混用 “”</td><td>✓ 配對計數</td></tr>
+<tr><td><b>感嘆／疑問後的空白</b></td><td><b>日文在 ！？ 後有全角アキ（空白），中文沒有，必須移除。</b>這是最常見的排版污染，而且會一路存活到交付</td><td>✓ regex</td></tr>
+<tr><td>刪節號</td><td>中文用「……」（六點兩字寬）。日文的 <code>…</code> 常單獨出現，需轉換</td><td>✓</td></tr>
+<tr><td>破折號</td><td>「——」兩字寬。日文 <code>—</code>、<code>―</code>、<code>─</code> 需統一</td><td>✓</td></tr>
+<tr><td>段首</td><td>日文原文段首有全角空格。中文交付時<strong>由 CSS 控制縮排，文本內不留空格</strong></td><td>✓</td></tr>
+<tr><td><b>ルビ（振假名）</b></td><td>中二命名如 <code>聖剣《エクスカリバー》</code> 承載大量笑點與資訊。方案：主名＋括號副名、或主名＋首次註解。<b>必須在設定階段決定，不能逐次即興</b></td><td>部分</td></tr>
+<tr><td>傍点（着重号）</td><td>對應中文著重號或粗體。前處理時轉為統一標記，翻譯後還原</td><td>✓</td></tr>
+<tr><td>簡繁與地區用語</td><td>混用檢查。若流程用了以簡體輸出為主的模型，<strong>必須補一道簡→繁＋台灣化轉換，並複查該轉換自身的誤換</strong>（「著／着」「乾／干」「臺詞／台詞」「余／餘」）</td><td>✓ 字表掃描</td></tr>
+<tr><td>數字</td><td>阿拉伯數字 vs 中文數字的使用時機，全書一致</td><td>✓</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ═══════ 4 ═══════ -->
+<section id="s4">
+<h2><span class="n">04</span>設定包（完整 JSON）</h2>
+
+<p>這是整個流程投報率最高的一份文件。它同時是 prompt 的輸入、機械 QA 的比對基準、以及回饋累積的載體。</p>
+
+<div class="pb">
+<div class="ph"><span>設定包｜完整 schema</span><span class="hint">複製後刪掉註解行即可使用</span></div>
+<pre><code>{
+  "_版本": "第 5 卷・2026-04-12",
+
+  "作品設定": {
+    "文體語域": "第一人稱・口語・校園喜劇偏戀愛",
+    "_文體語域說明": "★ 最重要的一欄。它決定潤色階段往哪個方向調。",
+    "敘述人稱": "第一人稱（艾德視角），偶有第三人稱插敘",
+    "地區用語": "台灣繁中",
+    "成語配額": "每 500 字 ≤ 2 個四字格",
+    "語氣詞密度": "約為原文役割語標記的 1/3；落點限於角色首次登場、情緒轉折、與同場他人形成語域對比",
+    "第一人稱預設": "一律譯為「我」。除『人稱映射』中列出的有標記人稱外，不得升級粗度",
+    "ルビ處理": "主名 +（括號副名）。例：聖劍（艾克斯卡利伯）。首次出現後只用主名",
+    "標點": "全形；「」外層 / 『』內層；……六點；——兩字寬；！？ 後不留空白"
+  },
+
+  "人稱映射": {
+    "俺": "我",
+    "僕": "我",
+    "私": "我",
+    "あたし": "我",
+    "_禁用": ["老子", "本大爺（除下列角色）", "咱"],
+    "有標記例外": {
+      "オレ様（格雷爾之孫）": "本大爺",
+      "わし（格雷爾）": "老夫",
+      "拙者（劍聖）": "在下"
+    }
+  },
+
+  "角色": [
+    {
+      "日文": "ティア", "中文": "蒂亞", "性別": "女",
+      "第一人稱": "私 → 我",
+      "對他稱呼": { "エド": "艾德", "リゼット": "莉潔特老師", "ミーナ": "米娜" },
+      "他人如何稱呼": { "エド": "蒂亞", "リゼット": "蒂亞同學" },
+      "語域": "完整句式・少省略主語・用詞偏軟・不使用粗俗詞",
+      "語氣詞": "低密度。僅情緒轉折處使用「呢」。不使用「喔」「啦」",
+      "性別可顯化": true,
+      "首次登場": "第1卷第1章"
+    },
+    {
+      "日文": "エド", "中文": "艾德", "性別": "男",
+      "第一人稱": "俺 → 我（★ 禁用「老子」）",
+      "對他稱呼": { "ティア": "蒂亞", "リゼット": "莉潔特老師" },
+      "語域": "短句・大量省略・口語動詞（搞／弄／扛）・不用書面連接詞",
+      "語氣詞": "低密度。避免粗俗自稱與軟性語尾並用",
+      "性別可顯化": true,
+      "首次登場": "第1卷第1章"
+    },
+    {
+      "日文": "リゼット先生", "中文": "莉潔特老師", "性別": "女",
+      "語域": "丁寧體。對學生時句式完整但不生硬，禁止譯成公文腔",
+      "語氣詞": "極低。禮貌由句式與稱謂承擔，不靠語尾",
+      "性別可顯化": true
+    },
+    {
+      "日文": "旅人（第7卷登場・名稱未明）",
+      "中文": "旅人（暫定）", "性別": "不明",
+      "性別可顯化": false,
+      "備註": "★★ 原文刻意迴避性別。禁止使用他/她/妳。改用：姓名／稱號／『對方』／改寫語序／被動化"
+    }
+  ],
+
+  "世界觀": [
+    { "日文": "エクスカリバー", "中文": "艾克斯卡利伯",
+      "備註": "★ 原文僅為音譯外來語。禁止套用他作專名（如『誓約勝利之劍』）。首次出現加註「傳說中的聖劍」" },
+    { "日文": "回復魔法", "中文": "回復魔法",
+      "備註": "★ 鎖定。禁止改為『治癒魔法』『恢復魔法』" },
+    { "日文": "魔導学院", "中文": "魔導學院" },
+    { "日文": "黒霧の森", "中文": "黑霧森林", "首次登場": "第3卷" }
+  ],
+
+  "招式與固定句": [
+    { "日文": "聖光の盾よ、我を守れ", "中文": "聖光之盾，護我周身",
+      "備註": "★ 詠唱句。字串鎖定，每次完全一致" }
+  ],
+
+  "文化詞": [
+    { "日文": "浴衣",     "中文": "浴衣",     "級別": "L1・保留" },
+    { "日文": "花火大会", "中文": "煙火大會", "級別": "L2・歸化" },
+    { "日文": "夏祭り",   "中文": "夏日祭典", "級別": "L2・歸化" },
+    { "日文": "お守り",   "中文": "護身符",   "級別": "L2・歸化",
+      "備註": "★ 全書鎖定，禁止改用『御守』" },
+    { "日文": "先輩",     "中文": "前輩",     "級別": "L2・歸化",
+      "備註": "學校場景一律『前輩』，不用『學長』（除角色關係已明確）" }
+  ],
+
+  "禁譯與鎖定": {
+    "官方既有譯名": "第1–3卷有官方繁中版。其譯名一律優先且不可變更（清單見 official_terms.json）",
+    "禁止顯化": [
+      "第7卷『旅人』的性別",
+      "序章敘述者的身份（第12卷才揭露）"
+    ],
+    "刻意曖昧・禁止補主語": [
+      "第4卷第2章結尾三段（作者刻意不寫是誰開的門）"
+    ]
+  },
+
+  "已知易錯": {
+    "_用途": "★ 從 MQM-lite 記錄回饋而來。每章更新。這一欄是流程的記憶",
+    "反覆超譯詞": ["下意識", "彷彿", "不由自主地", "似乎能感受到"],
+    "反覆誤譯": [
+      "やる（給）常被誤譯為『做』",
+      "甘い（在戰鬥語境為『太嫩／留情』）",
+      "大丈夫（依情境為 沒事的／不用了／你還好嗎／可以）"
+    ],
+    "術語漂移史": ["第2章曾把『回復魔法』寫成『治癒魔法』"]
+  }
+}</code></pre>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">欄位</th><th>它在防什麼</th><th>拿掉會怎樣</th></tr></thead>
+<tbody>
+<tr><td><code>文體語域</code></td><td>潤色階段的方向錯誤</td><td>模型的預設是「往書面靠」，口語向作品會被系統性文言化</td></tr>
+<tr><td><code>人稱映射</code>＋<code>_禁用</code></td><td>把中性人稱升級成粗俗</td><td><code>俺</code> 變「老子」，整卷男主性格偏移</td></tr>
+<tr><td><code>對他稱呼</code>／<code>他人如何稱呼</code></td><td>稱謂不一致；同一人在不同章被叫不同名字</td><td>讀者以為出現了新角色</td></tr>
+<tr><td><code>語氣詞</code>（逐角色）</td><td>語氣詞氾濫、所有女角都變同一種腔</td><td>「呢／喔／啦」平均撒在所有對話上</td></tr>
+<tr><td><code>性別可顯化</code></td><td><b>劇透。不可逆。</b></td><td>敘述性詭計、身份謎團直接爆掉</td></tr>
+<tr><td><code>刻意曖昧・禁止補主語</code></td><td>拆掉作者的敘事裝置</td><td>懸疑／恐怖節拍被「補完整」而失效</td></tr>
+<tr><td><code>級別</code>（L1/L2/L3）</td><td>異化歸化的隨機切換</td><td>同類文化詞走不同方向，讀者感到混亂</td></tr>
+<tr><td><code>招式與固定句</code></td><td>詠唱句、口頭禪每次寫法不同</td><td>該有的儀式感與辨識度消失</td></tr>
+<tr><td><code>已知易錯</code></td><td>同一個錯誤在每一章重演</td><td>流程沒有記憶，第 20 章仍在犯第 1 章的錯</td></tr>
+<tr><td><code>官方既有譯名</code></td><td>與官方版衝突</td><td>讀者對照時發現譯名全不一樣</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box i">
+<span class="lab">實務提醒</span>
+<p><strong>不要一開始就想寫完整。</strong>第 1 章只需要角色名、人稱映射、文體語域三項。其餘欄位在遇到問題時才補——<code>已知易錯</code> 這一欄尤其是這樣，它應該由 §9 的 MQM-lite 記錄自然長出來，不是憑空想像。</p>
+<p style="margin-bottom:0">如果設定包大到塞不進 prompt，只放<strong>本場景會用到的角色與術語</strong>（依原文出現的字串篩選），其餘交給機械 QA 全文比對。</p>
+</div>
+</section>
+
+<!-- ═══════ 5 ═══════ -->
+<section id="s5">
+<h2><span class="n">05</span>Prompt 全集</h2>
+
+<p>以下六個 prompt 構成完整流程。每個都附<strong>逐塊註解</strong>與<strong>「拿掉會怎樣」</strong>——後者是給想改造流程的人看的：它告訴你哪些行是骨架、哪些可以按自己的作品替換。</p>
+
+<h3 id="s51">5.1 場景宣告</h3>
+
+<p>這不是 prompt，是 prompt 的輸入。<strong>它是整個流程中單位成本最低、效果最明顯的一個組件</strong>——寫五到八行字，換掉整個場景的主語風險。</p>
+
+<div class="pb">
+<div class="ph"><span>場景宣告｜每個場景一份</span><span class="hint">人工填寫，約 1 分鐘</span></div>
+<pre><code>【場景宣告 S03】
+
+視點人物：艾德（第一人稱）
+視點類型：第一人稱限定。★ 只能寫艾德能看見、聽見、想到的事
+在場角色：艾德、蒂亞
+不在場：莉潔特老師、米娜（★ 本場景不得出現其台詞或動作）
+時間地點：城牆崩塌後・戰鬥中・王都外城牆
+前場銜接：艾德已負傷；蒂亞在其身後約三步
+本場景性別可顯化：兩人皆可
+本場景刻意曖昧：無
+本場景預期語域：戰鬥・短句・高張力
+本場景成語額度：1（全章 8，已用 5）</code></pre>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">欄位</th><th>它在防什麼</th><th>拿掉會怎樣</th></tr></thead>
+<tbody>
+<tr><td><code>視點人物</code>＋<code>視點類型</code></td><td>視點越界（寫出視點人物不可能知道的事）</td><td>第一人稱敘述裡出現「蒂亞心裡想著…」</td></tr>
+<tr><td><code>在場角色</code></td><td>說話者判定的搜尋空間過大</td><td>模型把台詞分給不在場的角色。<b>這是最常見的整段崩壞來源</b></td></tr>
+<tr><td><code>不在場</code></td><td>同上，但更有效——負面清單比正面清單好用</td><td>模型「合理推測」某人也在場</td></tr>
+<tr><td><code>前場銜接</code></td><td>指代鏈斷裂、狀態不連續</td><td>上一場受了傷，這一場活蹦亂跳</td></tr>
+<tr><td><code>性別可顯化</code></td><td>劇透</td><td>不可逆的資訊洩漏</td></tr>
+<tr><td><code>預期語域</code></td><td>語域漂移</td><td>戰鬥場面被寫成抒情散文</td></tr>
+<tr><td><code>成語額度</code></td><td>成語在前半章用光</td><td>真正的高潮沒有語言資源了（見示例 5-A）</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box k">
+<span class="lab">如何低成本產生場景宣告</span>
+<p>不必手寫。<strong>先讓模型讀完整章原文，只做一件事：輸出場景切分與宣告草稿</strong>，你再花兩分鐘校正。這一步的 prompt 很短：</p>
+<pre style="margin:.7rem 0 0"><code>讀完以下整章日文原文，不要翻譯。
+只輸出場景切分表：
+
+| 場景 | 起訖段落 | 視點人物 | 在場角色 | 時間地點 | 前場銜接 |
+
+切分依據（優先順序）：
+  1. 原文的空行或分隔線（◆◇◆ / * * * / ───）
+  2. 視點人物變更
+  3. 時間或地點跳躍
+★ 不確定的切點標記 ?，我會人工確認。
+★ 在場角色只列原文有明確依據者。推測的角色標記 (推測)。
+
+【整章原文】{{...}}</code></pre>
+</div>
+
+<h3 id="s52">5.2 盲譯 Prompt</h3>
+
+<p>這是流程的主力 prompt。核心設計是<strong>把輸出切成三個區塊，讓推理與譯文物理分離</strong>。</p>
+
+<div class="pb">
+<div class="ph"><span>盲譯｜完整版</span><span class="hint">{{ }} 為需替換的變數</span></div>
+<pre><code>你是日文輕小說的中文譯者。將【目標文本】譯為繁體中文。
+
+你有兩個必須嚴格分離的工作：
+  (A) 判定 — 回答「原文的事實是什麼」這類有唯一答案的問題
+  (B) 翻譯 — 產出交付用的譯文
+
+(A) 允許推理。(B) 不允許推理，只允許執行。
+在 (B) 階段，不得評估自己的文采，不得為了「更好聽」而改動。
+
+
+═══════════════════════════════════════
+輸出格式（硬性・違反即無效）
+═══════════════════════════════════════
+必須輸出且僅輸出以下三個區塊：
+
+===== JUDGE =====
+（判定區。依下方「判定清單」逐項回答。）
+
+===== TRANSLATION =====
+（譯文區。只有譯文本身。）
+
+===== FLAGS =====
+（工單區。所有不確定項與待補術語。）
+
+譯文區的規定：
+  T1 段落數必須與【目標文本】完全相等。不合併、不拆分段落。
+  T2 每段開頭保留原段落編號 [P###]，其餘不得有任何標註。
+  T3 禁止出現：說話者標籤（如「艾德：」）、括號註解、
+     [?]、※、譯註、粗體或強調標記。
+  T4 禁止出現平假名或片假名，除【設定包】明確指定保留者。
+  T5 禁止出現【參考上下文】的譯文。
+  T6 禁止出現 {{ }} 佔位符。若遇到 {{RUBY:...}} 等標記，
+     依【設定包】的 ルビ處理 規則轉換。
+
+
+═══════════════════════════════════════
+判定清單（JUDGE 區只處理這些）
+═══════════════════════════════════════
+J1 說話者
+   每句對話標出說話者，依據【場景宣告】的在場名單。
+   依據必須是原文的可觀察特徵之一：
+     ・役割語／語尾（じゃ／ですわ／だぜ／にゃ／だし）
+     ・敬語層級（丁寧／尊敬／謙讓）
+     ・第一人稱（俺／僕／私／わし／あたし）
+     ・對他稱呼（呼名／先輩／あんた／お前／貴様）
+     ・對前句的應答關係
+     ・鄰接敘述句（「〜と言った」「振り返ると〜」）
+   ★ 依據不足 → 標 LOW，寫進 FLAGS，不要猜。
+   ★ 不在場名單上的角色不得指派。若都不符，標 LOW。
+
+J2 省略主語
+   列出所有省略主語的句子及補足對象。
+   ★ 若【禁止顯化】或【刻意曖昧】涵蓋該對象，
+     JUDGE 區記錄即可，TRANSLATION 區必須維持不顯化。
+
+J3 指代
+   こそあ 系列（それ／あの人／そっち／こいつ）與零代詞的所指。
+
+J4 授受與方向
+   てくれる／てもらう／てあげる／ていく／てくる の受益方與方向。
+   ★ 這決定中文的「來／去」「過來／過去」「替我／幫他」。
+     選錯會反轉視點，屬於「信」的錯誤。
+
+J5 慣用・雙關・諺語
+   列出所有不能字面處理的表達，附常規義。
+   ★ 若一詞在此語境有兩個以上可能義且無法排除 → LOW + FLAGS。
+   ★ 對照【設定包】的「反覆誤譯」清單逐一檢查。
+
+J6 態與時
+   ・被動的類型：一般受身／被害受身／可能／尊敬
+     （被害受身在中文應保留「被」；其餘通常轉主動）
+   ・否定的範圍（否定的是動詞、程度、還是全句）
+   ・テイル 的體：進行／結果狀態／經驗／反覆
+
+J7 數量與專名
+   數字、單位、時間、日期、人名、地名。逐一列出核對。
+
+J8 術語表命中
+   列出本段命中的【設定包】條目及對應譯法。
+   ★ 未收錄的專名 → 音譯，並寫進 FLAGS 供人工補表。
+
+J9 擬聲擬態詞
+   逐一列出，並標註三個變數：
+     語域：敘述 / 心聲 / 獨立音效行 / 對話內
+     體：  瞬間單次 / 持續 / 反覆 / 狀態
+     本作頻率：高 / 低 / UNKNOWN
+   → 依下列策略表選一，並寫出所選策略名稱：
+     副詞化 / 動詞化 / 中文擬聲 / 成語化 / 標點排版化 / 省略
+   ★ 成語化僅限「低頻 + 該處確實是高潮」。
+
+★★ 判定完畢即停止推理。不要繼續評論譯文的優劣、
+   不要討論選詞是否更美、不要提出風格建議。
+
+
+═══════════════════════════════════════
+翻譯硬規則
+═══════════════════════════════════════
+R1  不得新增原文沒有的：動作、身體部位、感官、心理判斷、
+    因果解釋、程度副詞、形狀、數量。
+R2  不得刪除原文有的語義成分。
+    ★ 結巴、重複、停頓、口癖、語塞都是語義成分，必須保留。
+R3  段落層級不得合併或拆分。句子層級可以拆分。
+R4  【禁止顯化】與【刻意曖昧】為最高優先，凌駕通順。
+    若中文語法迫使你選擇性別代詞，改用：
+    姓名／稱號／職業／「對方」／改寫語序／被動化。
+R5  【設定包】為最高權威，凌駕你自己的判斷與慣用譯法。
+R6  第一人稱依【人稱映射】。表中未列者一律「我」。
+    ★ 不得自行升級粗度（俺 → 老子／本大爺）。
+R7  語氣詞密度上限：{{語氣詞密度}}。
+    落點限於：角色首次登場、情緒轉折、與同場他人語域對比。
+R8  四字格與成語配額：{{成語額度}}（本場景）。
+R9  擬聲擬態詞依 J9 所選策略執行。禁止音譯假名。
+R10 標點：全形。「」外層，『』內層。……六點。——兩字寬。
+    ！？ 後不留空白（日文的全角アキ必須移除）。
+R11 地區用語：{{台灣繁中}}。
+R12 譯文語域必須與原文語域相同。原文口語則譯文口語。
+    ★ 不得升高書面度。不得為求文采換用更「文雅」的詞。
+
+
+═══════════════════════════════════════
+文風參考（來自本作已校對譯文）
+═══════════════════════════════════════
+【正向・敘述】
+  原文：ギリギリで避けた。
+  本作譯法：他側身，勉強躲開。
+  （依據：本作為第一人稱口語，短句直述）
+
+【正向・對話】
+  原文：「……べ、別にあんたのためじゃないんだからね！」
+  本作譯法：「……才、才不是為了你才這樣的。」
+  （依據：結巴保留；不加「啦」「你別誤會」等原文沒有的成分）
+
+【正向・戰鬥】
+  原文：ガキンッ！　剣と剣がぶつかり合い、火花が散る。
+  本作譯法：鏗鏘！雙劍相擊，火花四散。
+  （依據：獨立音效用中文擬聲；散る＝四散，不寫「一串」）
+
+【負向・請勿模仿】
+  ✗ 千鈞一髮之際，他側身閃過了致命一擊。
+    （理由：升高語域 + 增譯「致命一擊」，不符本作聲音）
+  ✗ 微風從半掩的窗扉溜了進來，撩起她幾縷髮絲。
+    （理由：「窗扉」「幾縷」為純文學語域，本作為口語向）
+  ✗ 蒂亞下意識將書本緊緊摟在胸前。
+    （理由：「下意識」是原文沒有的心理判斷）
+
+
+═══════════════════════════════════════
+輸入
+═══════════════════════════════════════
+【設定包】
+{{JSON・可只放本場景相關條目}}
+
+【場景宣告】
+{{S03 全文}}
+
+【參考上下文】（僅供理解劇情。禁止翻譯，禁止出現在譯文區）
+{{前一場景的日文原文}}
+
+【目標文本】（只翻譯這一段）
+{{[P017] …
+   [P018] …}}</code></pre>
+</div>
+
+<h4>逐塊註解</h4>
+<div class="tw">
+<table>
+<thead><tr><th class="nw">區塊</th><th>它在防什麼</th><th>拿掉會怎樣</th></tr></thead>
+<tbody>
+<tr><td><b>開頭的 (A)/(B) 宣告</b></td><td>推理越界到選詞與文采</td><td>模型開始為加料找理由。這是超譯最主要的入口<sup class="r"><a href="#r4">[4]</a><a href="#r7">[7]</a></sup></td></tr>
+<tr><td><b>三區塊格式</b></td><td>推理內容混進譯文</td><td>「艾德：」「（推理：」等殘留一路存活到交付，且無法用簡單規則清除</td></tr>
+<tr><td><b>T1 段落數相等</b></td><td><b>靜默漏段</b></td><td>模型丟掉一段而你不會發現。<b>這是最難用肉眼抓的錯誤</b></td></tr>
+<tr><td><b>T2 保留段落編號</b></td><td>同上；並讓機械 QA 可以運作</td><td>失去自動核對的能力</td></tr>
+<tr><td><b>J1 的「依據必須是可觀察特徵」</b></td><td>模型憑印象猜說話者</td><td>說話者判定變成擲骰子。<b>整段崩壞的頭號來源</b></td></tr>
+<tr><td><b>J1 的「不在場者不得指派」</b></td><td>模型「合理推測」某人也在場</td><td>台詞被分給不在現場的角色</td></tr>
+<tr><td><b>J4 授受與方向</b></td><td>視點反轉（遞過來／遞出去）</td><td>敘事者位置漂移，讀者潛意識感到混亂但說不出哪裡怪</td></tr>
+<tr><td><b>J9 的三變數</b></td><td>擬聲詞用固定對照表，體與語域錯配</td><td><code>ドクン</code> 被譯成「心跳加速」（瞬間變持續）</td></tr>
+<tr><td><b>「判定完畢即停止推理」</b></td><td>推理慣性延續到譯文階段</td><td>模型會繼續「優化」，而優化的方向是平庸化<sup class="r"><a href="#r5">[5]</a><a href="#r13">[13]</a></sup></td></tr>
+<tr><td><b>R1 負向清單</b></td><td>超譯。<b>列舉具體類別遠比「請勿超譯」有效</b></td><td>「請勿超譯」是抽象指令，模型會同意然後照樣加詞</td></tr>
+<tr><td><b>R2 結巴是語義成分</b></td><td>把 <code>え、えっと</code> 抹平</td><td>角色狀態資訊消失，且這會被誤認為「潤色」</td></tr>
+<tr><td><b>R4 凌駕通順</b></td><td>模型為了句子順而補上性別代詞</td><td>劇透。不可逆</td></tr>
+<tr><td><b>R6 禁止升級粗度</b></td><td><code>俺</code>→「老子」</td><td>整卷角色形象偏移</td></tr>
+<tr><td><b>R7/R8 密度與配額</b></td><td>語氣詞氾濫、成語濫用</td><td>逐段看都合理，整章看發現某角色句尾全是「呢」</td></tr>
+<tr><td><b>R12 不得升高語域</b></td><td>系統性文言化</td><td>輕小說被寫成文學名著。<b>這是 LLM 的預設傾向，必須主動壓制</b><sup class="r"><a href="#r13">[13]</a></sup></td></tr>
+<tr><td><b>負向文風範例</b></td><td>同上，但更有效</td><td>只給正向範例時，模型會把「更美」當成單一方向持續推進</td></tr>
+<tr><td><b>FLAGS 區</b></td><td>不確定項被靜默吞掉</td><td>模型會猜一個答案然後不告訴你它猜了</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>可調參數</h4>
+<div class="tw">
+<table>
+<thead><tr><th class="nw">參數</th><th>建議起始值</th><th>怎麼校準</th></tr></thead>
+<tbody>
+<tr><td>語氣詞密度</td><td>原文役割語標記的 1/3</td><td>抽一章讀出聲。若覺得「像在演」就下調</td></tr>
+<tr><td>成語配額</td><td>2 個 / 500 字</td><td>抒情向可放寬到 4；戰鬥密集章應收緊到 1</td></tr>
+<tr><td>批次大小</td><td>一個場景</td><td>若模型脈絡窗夠長，整章一次通常更好<sup class="r"><a href="#r11">[11]</a><a href="#r21">[21]</a></sup></td></tr>
+<tr><td>參考上下文長度</td><td>前一個場景</td><td><b>不要一味加長。</b>結構化的場景宣告比大量前文有效<sup class="r"><a href="#r12">[12]</a></sup></td></tr>
+<tr><td>文風範例數</td><td>正向 3（敘述/對話/戰鬥）＋負向 3</td><td>範例必須來自<b>本作已校對譯文</b>，不要用通用示範</td></tr>
+<tr><td>判定清單項目</td><td>J1–J9 全開</td><td>若某項在你的作品從不出錯（如 J7 數字），可關掉省 token</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box w">
+<span class="lab">★ 使用中低能力或本地小模型作為草稿來源時</span>
+<p><strong>把 JUDGE 區關掉，只保留 R 系列規則。</strong>實證顯示基線較弱的模型被要求推理時所有指標都下降<sup class="r"><a href="#r6">[6]</a></sup>。讓小模型專心做直譯（它們往往在字面準確度上不差），把判定工作留給裁決階段的強模型。</p>
+</div>
+
+<h3 id="s53">5.3 融合裁決 Prompt</h3>
+
+<p><strong>開新 session。</strong>裁決者最好不是任何一份草稿的作者；若條件不允許，至少確保所有草稿匿名並洗牌。</p>
+
+<div class="box k">
+<span class="lab">送進去之前的三個動作</span>
+<ol class="tight" style="margin-bottom:0">
+<li><strong>去識別</strong>：全部標為「譯本 A / B / C」。<strong>不要寫是哪個模型譯的</strong>，也不要寫「A 擅長語氣、B 擅長準確」——研究顯示使用真實名稱與匿名別名會影響模型判斷<sup class="r"><a href="#r8">[8]</a></sup>，而貼人格標籤等於預先放棄逐句判斷。</li>
+<li><strong>洗牌</strong>：每批重新隨機排序。位置偏誤在候選品質接近時最嚴重<sup class="r"><a href="#r10">[10]</a></sup>，而輕小說翻譯中品質接近是常態。</li>
+<li><strong>把裁決模型自己的草稿也匿名放進去</strong>。這是消除自我偏好偏誤的關鍵動作，成本為零<sup class="r"><a href="#r9">[9]</a></sup>。</li>
+</ol>
+</div>
+
+<div class="pb">
+<div class="ph"><span>融合裁決｜完整版</span><span class="hint">新 session・草稿已匿名洗牌</span></div>
+<pre><code>你是日文輕小說譯稿的審訂者。以下是同一段原文與 N 份匿名中文譯本。
+
+
+═══════════════════════════════════════
+執行順序（不得跳步）
+═══════════════════════════════════════
+S1 先只讀【日文原文】與【場景宣告】。
+   在心中確立你自己對原文的理解，再看譯本。
+   ★ 不要先讀譯本。先讀譯本會讓你在它們的框架裡思考。
+
+S2 逐句列出各譯本的【歧異點】。
+   只列真正有語義或語域差別的。
+   ★ 同義改寫不列（如「站起來」vs「站了起來」）。
+   ★ 各譯本一致但你認為都錯的地方，也要列，標記「全體偏差」。
+
+S3 對每個歧異點，回到原文核對，依三維度診斷：
+     信：漏譯／增譯／誤譯／主語視點／指代／授受方向／術語
+     達：翻譯腔／斷句／可讀性
+     切：語域是否貼合原文（★ 不是「是否更美」）
+   ★ 每條診斷必須引用原文的具體字詞。
+   ★ 禁止只寫「更生動」「更有畫面感」「更具文學性」
+     「更有衝擊力」「更文雅」。這些不是診斷。
+   ★ 若你寫不出具體依據，就不要裁決該項，標 ESCALATE。
+
+S4 裁決。你有四個選項：
+     (a) 採用某一譯本的處理
+     (b) 融合多個譯本的不同優點
+     (c) 【若各譯本皆不理想，直接另擬新譯】
+     (d) 標記 ESCALATE，交人工判斷
+   ★ 嚴禁在兩個錯誤選項之間折衷取中。
+   ★ 若所有譯本在某處都錯，直接改正，不要調和。
+   ★ 你不受譯本的用詞限制。原文才是唯一權威。
+
+S5 檢查全域約束（★ 容易被逐句裁決忽略）：
+     ・成語與四字格：本場景額度 {{N}}，你的終稿用了幾個？
+       超額則替換掉「非高潮位置」的那些。
+     ・語氣詞密度：是否超過 {{X}}？
+     ・段落數：是否與原文相等？
+     ・排版：！？ 後是否殘留全角空白？
+     ・術語：是否全部命中【設定包】？
+
+
+═══════════════════════════════════════
+輸出格式
+═══════════════════════════════════════
+===== VERDICTS =====
+| 段落 | 原文字詞 | 各譯本處理 | 診斷（維度＋具體缺陷） | 裁決 | 信心 |
+（信心：HIGH / MED / LOW）
+
+===== FINAL =====
+（終稿。段落數與原文相等。保留 [P###] 編號。
+  不含任何標註、說話者標籤、括號註解。）
+
+===== GLOBAL CHECK =====
+成語用量：__ / {{N}}
+語氣詞用量：__
+段落數：原文 __ / 終稿 __
+排版異常：__
+
+===== ESCALATE =====
+（所有 LOW 信心與 ESCALATE 項目，附段落編號與原因。
+  這是人工審閱的工單，請寫清楚「該查什麼」。）
+
+
+═══════════════════════════════════════
+輸入
+═══════════════════════════════════════
+【設定包】{{...}}
+【場景宣告】{{...}}
+【日文原文】{{...}}
+【譯本 A】{{...}}
+【譯本 B】{{...}}
+【譯本 C】{{...}}</code></pre>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">區塊</th><th>它在防什麼</th><th>拿掉會怎樣</th></tr></thead>
+<tbody>
+<tr><td><b>S1 先只讀原文</b></td><td>錨定（anchoring）</td><td>裁決者在候選的框架內思考，看不見「兩份都錯」的可能</td></tr>
+<tr><td><b>S2「全體偏差」</b></td><td>一致的錯誤被當成正確</td><td>多模型共識最危險的盲區——<b>一致不等於對</b></td></tr>
+<tr><td><b>S3「必須引用具體字詞」</b></td><td>不忠實推理<sup class="r"><a href="#r7">[7]</a></sup></td><td>得到一堆專業但編造的理由，並在後續段落錯誤類推</td></tr>
+<tr><td><b>S3 的禁用詞清單</b></td><td>抽象褒貶</td><td>「更有畫面感」會佔滿整份裁決表而不驅動任何決策</td></tr>
+<tr><td><b>S4 選項 (c) 另擬新譯</b></td><td>品質天花板＝max(A,B)<sup class="r"><a href="#r3">[3]</a></sup></td><td>兩份草稿共有的錯誤（如日式全角空白）會存活到交付</td></tr>
+<tr><td><b>S4「嚴禁折衷取中」</b></td><td>在兩個錯誤之間取平均</td><td>產生一個「兩邊都不像」的第三種錯誤</td></tr>
+<tr><td><b>S5 全域約束檢查</b></td><td><b>逐段最優 ≠ 全篇最優</b></td><td>成語在前半章用光；語氣詞逐句合理但整章氾濫</td></tr>
+<tr><td><b>信心標記</b></td><td>不確定被靜默吞掉</td><td>失去人工審閱的優先序，只能通讀（效率極低）</td></tr>
+<tr><td><b>ESCALATE 區的「該查什麼」</b></td><td>工單無法執行</td><td>你看到「這裡不確定」但不知道要查哪一點</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="ex">
+<div class="hd">📝 示例 5-A｜融合裁決的完整過程（含全域約束如何改變裁決）</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">ドカーンという轟音とともに、城壁の一部が崩れ落ちた。<br>「くっ……まだだ！」<br>ボロボロになりながらも、剣を杖代わりにして立ち上がる。<br>「エド！　もう無理しないで！」<br>「……うるさい。お前を守るって決めたんだ」</div></div>
+
+<div class="row"><span class="tag n">譯本 A</span>
+<div class="txt">伴隨著一聲轟鳴，城牆的一部分崩塌了。<br>「可惡……還沒完！」<br>儘管已經遍體鱗傷，他仍以劍代杖撐著站了起來。<br>「艾德！<mark class="b">　</mark>不要再勉強了！」<br>「……吵死了。我已經決定要保護妳了。」</div></div>
+
+<div class="row"><span class="tag n">譯本 B</span>
+<div class="txt">轟的一聲巨響，城牆的一角應聲崩落。<br>「嘖……還不行！」<br>雖然渾身是傷，還是把劍當作拐杖站了起來。<br>「艾德！<mark class="b">　</mark>你別再逞強了！」<br>「……少囉嗦。我說過要保護你的。」</div></div>
+
+<div class="row"><span class="tag yes">VERDICTS（節錄）</span>
+<div class="tw" style="margin:.5rem 0">
+<table style="font-size:.84rem">
+<thead><tr><th>原文</th><th>A / B</th><th>診斷</th><th>裁決</th></tr></thead>
+<tbody>
+<tr><td><code>ドカーン</code></td><td>一聲轟鳴／轟的一聲巨響</td><td><b>切</b>：獨立音效 + 戰鬥開場，需衝擊力。B 用中文擬聲策略較貼合</td><td>B</td></tr>
+<tr><td><code>まだだ</code></td><td>還沒完／還不行</td><td><b>信</b>：語境是不認輸的宣告，非能力判斷。「還不行」誤讀為後者</td><td>A</td></tr>
+<tr><td><code>ボロボロ</code></td><td>遍體鱗傷／渾身是傷</td><td><b>切</b>：兩者皆可。<b>但「遍體鱗傷」是四字格，須計入配額</b>。本場景額度 1，後續高潮更需要 → 此處讓給 B</td><td><b>B</b></td></tr>
+<tr><td><code>杖代わりに…立ち上がる</code></td><td>撐著站了起來／站了起來</td><td><b>信</b>：原文無「撐」字，但 <code>杖代わり</code> 已隱含支撐 → A 是把原文<b>資訊</b>顯化（非增譯）；B 損失了力度</td><td>A</td></tr>
+<tr><td><code>もう無理しないで</code></td><td>不要再勉強了／你別再逞強了</td><td><b>達</b>：A 偏日式直譯。<b>切</b>：B 的「逞強」更貼合對受傷者的勸阻</td><td>B</td></tr>
+<tr><td><code>うるさい</code></td><td>吵死了／少囉嗦</td><td><b>切</b>：此處是嘴硬心軟的節拍，非真的煩躁。「吵死了」保留鬧彆扭的孩子氣；「少囉嗦」偏攻擊性</td><td>A</td></tr>
+<tr><td><code>お前</code></td><td>妳／你</td><td><b>信</b>：<code>お前</code> 不帶性別。查設定包 → 蒂亞「性別可顯化 = true」→ 可用「妳」</td><td>A（有據）</td></tr>
+<tr><td>全角空白</td><td><b>兩者都保留了 <code>！</code> 後的日式空白</b></td><td><b>排版・全體偏差</b>：日文慣例，不應帶入中文</td><td><b>(c) 另擬：移除</b></td></tr>
+<tr><td>說話者</td><td>兩者一致</td><td>句2/3/5→艾德（<code>お前を守る</code> 的施事）；句4→蒂亞（<code>エド！</code> 呼喊）。在場名單相符</td><td>信心 HIGH</td></tr>
+</tbody>
+</table>
+</div>
+<div class="txt" style="margin-top:.7rem">轟的一聲巨響，城牆的一角應聲崩落。<br>「可惡……還沒完！」<br>他渾身是傷，卻仍以劍代杖，撐著站了起來。<br>「艾德！你別再逞強了！」<br>「……吵死了。我已經決定要保護妳了。」</div>
+<p class="note"><b>兩個值得注意的地方：</b><br>
+① <b>成語配額參與了裁決，並推翻了「單看更好」的選項。</b>「遍體鱗傷」單句比「渾身是傷」有力，但配額是<strong>全章資源</strong>——這裡用掉，真正的高潮就沒有了。這是逐句裁決<u>必須</u>看見全域約束的實例，也是 S5 存在的理由。<br>
+② <b>有一項裁決是「另擬」。</b>兩份草稿都保留了日文全角空白。若流程只在 A/B 之間選，這個錯誤 100% 會存活到交付——這就是第四選項的具體價值。</p></div>
+</div>
+</div>
+
+<h3 id="s54">5.4 潤色 Prompt</h3>
+
+<div class="box w">
+<span class="lab">最容易搞錯的一個設計</span>
+<p>直覺會告訴你：「把準確性和文風分開處理，所以潤色階段只給中文譯稿，避免模型分心。」</p>
+<p style="margin-bottom:0"><strong>這個推論是反的。</strong>抽掉原文不是降低超譯風險，而是<strong>移除了唯一能偵測超譯的參照物</strong>。模型會誠實地告訴你「原意完全沒有改變」——因為對它來說，它比較的對象只有那份中文稿。<br><br>真正該分階段的是<strong>檢查清單</strong>，不是<strong>輸入</strong>。</p>
+</div>
+
+<div class="ex">
+<div class="hd">📝 示例 5-B｜沒有原文的潤色會發生什麼</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">教室には夕日の橙色の光だけが残っていた。<br>ティアは窓際の席に座って、魔法書をめくっていた。<br>半開きの窓から風が入って、彼女の髪を揺らした。<br>誰かが近づいたことに、まったく気づいていないようだった。<br>「ティア、勉強か」<br>「あ……エド？　いつから……」<br>ティアはびくっとして、本を胸に強く抱きしめた。</div></div>
+
+<div class="row"><span class="tag mid">△ 無原文的潤色結果</span>
+<div class="txt">夕陽的橘紅色光暈灑滿了空無一人的教室。<br>蒂亞獨自坐在窗邊的座位上，靜靜翻閱著魔法書。<br>微風從半掩的<mark class="b">窗扉</mark>溜了進來，撩起她<mark class="b">幾縷髮絲</mark>。<br>她似乎<mark class="b">全然沉浸在書頁中</mark>，渾然不覺有人靠近。<br>「蒂亞，在用功啊。」<br>「<mark class="b">呀</mark>……艾德？你什麼時候……」<br>蒂亞<mark class="b">嚇得一怔</mark>，<mark class="b">下意識</mark>將書本緊緊摟在胸前。</div>
+<p class="note">模型的自我報告會是「原意完全沒有改變，只調整了表達方式」。對照原文，實際有五處變動：<br>
+<b>①「全然沉浸在書頁中」憑空新增。</b>原文只說「完全沒注意到有人靠近」，沒說她沉浸在書裡。這是模型自行補上的因果解釋。<br>
+<b>②「嚇得一怔」改變了反應類型。</b><code>びくっと</code> 是身體受驚一顫（瞬間、動態）；「一怔」是呆住（靜態、認知）。<strong>方向相反。</strong><br>
+<b>③「下意識」新增心理判斷。</b>原文只有動作 <code>強く抱きしめた</code>。<br>
+<b>④「呀」改了角色聲音。</b><code>あ</code> 是中性驚訝聲，「呀」是嬌呼。<br>
+<b>⑤「窗扉」「幾縷髮絲」升高語域。</b>若本作是口語向，這裡換了一本書。<br><br>
+<b>沒有原文，這五處全部無法偵測。</b></p></div>
+
+<div class="row"><span class="tag yes">✓ 原文在場 + 負向約束</span>
+<div class="txt">教室裡只剩下夕陽的橘紅色光線。<br>蒂亞坐在窗邊的位子上翻著魔法書。<br>風從半開的窗戶吹進來，撩起她的頭髮。<br>她好像完全沒注意到有人走近。<br>「蒂亞，在用功啊。」<br>「啊……艾德？你什麼時候……」<br>蒂亞肩膀一顫，把書緊緊抱在胸前。</div>
+<p class="note">改動只有三處，全部有原文依據：<br>
+・「吹動了她的頭髮」→「<b>撩起</b>她的頭髮」：<code>揺らした</code> 的動態感（達＋切）<br>
+・「嚇了一跳」→「<b>肩膀一顫</b>」：把 <code>びくっと</code> 的身體性顯化，且不改變反應類型（信＋切）<br>
+・語域<b>刻意不升高</b>：保留「窗戶」「頭髮」「好像」「完全沒注意到」<br><br>
+<b>★ 這一版沒有上一版好看。它比較切。</b>如果本作真的是文體較重的抒情作品，那麼上一版才對——<strong>判準永遠是原文與設定包，不是美感。</strong></p></div>
+</div>
+</div>
+
+<div class="pb">
+<div class="ph"><span>潤色｜完整版</span><span class="hint">★ 原文必須在場</span></div>
+<pre><code>請潤色以下譯稿。日文原文在此。
+★ 你的每一處改動都必須能對回原文。找不到依據的改動，
+  請自行撤回，不要輸出。
+
+
+═══════════════════════════════════════
+硬性禁止（違反即為缺陷，不是風格選擇）
+═══════════════════════════════════════
+N1 不得新增原文沒有的：動作、身體部位、感官、心理判斷、
+   因果解釋、程度副詞、形狀、數量。
+   ★ 具名禁用（來自本作歷史錯誤）：
+     「下意識」「彷彿」「不由自主地」「似乎能感受到」
+     「深處」「一絲」「幾縷」
+
+N2 不得改變動作或反應的類型。
+   例：受驚一顫（動態） ≠ 呆住（靜態）
+       瞬間單次 ≠ 持續反覆
+
+N3 不得改變視點方向。
+   來／去、過來／過去、上／下、替我／幫他
+
+N4 不得升高語域。原文口語，譯文保持口語。
+   ★ 具名禁用（本作為口語向）：
+     窗扉、髮絲、佇立、凝望、頷首、莞爾
+
+N5 不得將一個事件擴寫為兩個描寫。
+   例：「世界が揺れた」→ ✗「撕裂天際，大地震顫」
+
+N6 不得刪除結巴、重複、停頓、口癖、語塞。
+
+N7 不得合併或拆分段落。段落數必須不變。
+
+N8 成語與四字格配額：{{N}} 個 / 500 字。
+   本場景已用：{{M}}。
+
+N9 語氣詞密度上限：{{X}}。
+
+
+═══════════════════════════════════════
+允許的改動（僅此四類）
+═══════════════════════════════════════
+P1 修正翻譯腔
+   ・「的」字串（三個以上連續的「的」）
+   ・長定語前置（超過 12 字的修飾語應拆句）
+   ・不必要的被動（★ 但被害受身應保留「被」）
+   ・冗贅結構（進行／性／一個／作為／關於）
+
+P2 調整斷句與語序以提升可讀性
+   ★ 但不得改變原文的句界數量（原文兩句就是兩句）
+
+P3 在同義範圍內更換更貼合語域的詞
+   ★ 判準是「更貼合原文語域」，不是「更美」
+
+P4 換載體：把原文由語法／助詞承載的語氣，
+   改由中文的副詞或句式承載
+   例：「だった」的發現義 → 「竟然就是」
+   ★ 這不是增譯，但必須在改動清單中標註依據
+
+
+═══════════════════════════════════════
+輸出格式
+═══════════════════════════════════════
+===== POLISHED =====
+（潤色稿。保留 [P###] 編號。段落數不變。）
+
+===== CHANGES =====
+| 段落 | 改前 | 改後 | 原文依據（引用字詞） | 類別 P1-P4 |
+★ 找不到原文依據的改動，請自行撤回，不要列在此表。
+
+===== BUDGET =====
+成語用量：__ / {{N}}
+語氣詞用量：__
+段落數：改前 __ / 改後 __
+
+
+═══════════════════════════════════════
+輸入
+═══════════════════════════════════════
+【日文原文】{{...}}
+【待潤色譯稿】{{...}}
+【設定包】{{...}}
+【場景宣告】{{...}}</code></pre>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">區塊</th><th>它在防什麼</th><th>拿掉會怎樣</th></tr></thead>
+<tbody>
+<tr><td><b>原文在場</b></td><td>超譯無法被偵測</td><td>模型會加詞並誠實回報「原意未變」。<b>這是本階段的全部關鍵</b></td></tr>
+<tr><td><b>N1/N4 的「具名禁用」</b></td><td>抽象指令無效</td><td>「請勿超譯」模型會同意然後照樣加。<b>列出具體詞才有約束力</b></td></tr>
+<tr><td><b>N2 反應類型</b></td><td>最隱形的一類超譯</td><td>「嚇得一怔」看起來像潤色，實際改了語義</td></tr>
+<tr><td><b>N5 一事件不擴寫</b></td><td>擴寫式超譯</td><td>戰鬥描寫膨脹成兩倍長，且節奏被破壞</td></tr>
+<tr><td><b>P2 的「句界數量不變」</b></td><td>合併短句</td><td>原文用短句製造的頓挫節奏被抹平</td></tr>
+<tr><td><b>P4 允許換載體</b></td><td>過度嚴格導致語氣全失</td><td>沒有這條，<code>だった</code> 的發現義、<code>てしまう</code> 的懊悔義都無法譯出</td></tr>
+<tr><td><b>CHANGES 表要求原文依據</b></td><td>無法抽查</td><td>你看到一份漂亮的稿子，但不知道哪裡被動過</td></tr>
+<tr><td><b>「自行撤回」</b></td><td>模型列出無依據的改動求認同</td><td>你得逐條審核，等於自己做一遍</td></tr>
+<tr><td><b>BUDGET 區</b></td><td>配額在潤色階段被突破</td><td>裁決階段守住的成語配額，被潤色一次用光</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s55">5.5 全章統稿 Prompt</h3>
+
+<p>前面所有步驟都是<strong>批次內</strong>的。但翻譯品質有一大部分是<strong>跨批次屬性</strong>：術語一致性、指代鏈、主題推進、節奏、伏線措辭、成語分佈。<strong>逐段最優不等於全篇最優。</strong></p>
+
+<div class="box k">
+<span class="lab">關鍵設計：清空記憶</span>
+<p><strong>不要帶入任何草稿、裁決表或潤色清單。</strong>只給：原文 + 合成稿 + 設定包。</p>
+<p style="margin-bottom:0">留著評語會讓模型繼續在「我剛才做了正確裁決」的框架裡工作，看不見接縫。統稿需要的是新鮮的眼睛——如果可能，用一個沒參與過前面步驟的 session 或模型。</p>
+</div>
+
+<div class="pb">
+<div class="ph"><span>全章統稿｜完整版</span><span class="hint">新 session・不帶任何前步驟輸出</span></div>
+<pre><code>以下是一整章的日文原文與中文譯稿。請做全篇統稿。
+
+★ 你被授權跨段改寫。前面的翻譯決策對你沒有約束力。
+★ 但仍受【設定包】與下列 N 系列約束。
+
+
+═══════════════════════════════════════
+專查項目（依序）
+═══════════════════════════════════════
+C1 批次接縫
+   找出「句長、語氣密度、用詞習慣突然改變」的位置。
+   這些通常是批次邊界。統一為全章一致的聲音。
+
+C2 指代鏈
+   ・「他／她」是否在跨段後指向了不同的人？
+   ・是否有連續三段以上重複全名（應改用代詞）？
+   ・是否有代詞距離指涉對象過遠（超過兩段）？
+
+C3 術語一致性
+   逐一比對【設定包】。列出所有不一致並改正。
+   ★ 特別注意：技能名、地名、稱謂、招式詠唱句。
+
+C4 成語與四字格分佈
+   ・全章用量 vs 配額
+   ・是否某段密集、其他段空白？
+   ・是否同一成語在本章出現 3 次以上？
+   → 重新分配：把成語留給真正的高潮位置。
+
+C5 語氣詞總量
+   逐角色統計。逐段看都合理，整章看可能失控。
+   ★ 若某角色句尾出現大量同一語氣詞，稀釋之。
+
+C6 伏線與呼應
+   找出前後呼應的句子（同一意象、同一措辭、回收的台詞）。
+   ★ 若被譯成不同說法，呼應就消失了。統一之。
+
+C7 節奏
+   ・戰鬥段落：句長是否有變化？是否全是長句？
+   ・抒情段落：是否全是短句而顯得急促？
+   ・對話段落：是否有適當的敘述間隔？
+
+C8 重複用詞
+   列出本章出現 3 次以上的非常用詞（特殊動詞、形容詞、
+   四字格）。判斷是否為原文刻意重複（如口癖、主題詞）；
+   若不是，替換部分出現。
+
+C9 章節標題
+   ★ 現在才翻譯章節標題。
+   標題常是雙關、伏線或內文某句的回收——
+   必須讀完內文才能定案。
+
+
+═══════════════════════════════════════
+沿用的硬性約束
+═══════════════════════════════════════
+N1 不得新增原文沒有的語義成分（同潤色階段清單）
+N2 不得改變動作或反應的類型
+N3 不得改變視點方向
+N4 不得升高語域
+N7 段落數必須與原文相等
+【禁止顯化】與【刻意曖昧】仍為最高優先
+
+
+═══════════════════════════════════════
+輸出格式
+═══════════════════════════════════════
+===== FINAL =====
+（統稿後全章。保留 [P###] 編號。）
+
+===== ISSUES FIXED =====
+| 類別 C1-C9 | 段落 | 問題 | 處理 |
+
+===== TITLE =====
+章節標題譯法 + 理由（雙關？伏線？回收哪一句？）
+
+===== STATS =====
+段落數：原文 __ / 終稿 __
+成語用量：__ / 配額 __
+各角色語氣詞用量：__
+本章出現 3 次以上的非常用詞：__
+
+
+【日文原文（全章）】{{...}}
+【中文譯稿（全章）】{{...}}
+【設定包】{{...}}</code></pre>
+</div>
+
+<div class="box i">
+<span class="lab">為什麼章節標題留到最後</span>
+<p>標題經常是內文某句台詞的回收、一個雙關、或整章主題的凝縮。在翻譯開頭就定案，你會失去這些對應。<strong>而且標題錯了讀者一定會注意到</strong>——它是全章曝光度最高的一行字。</p>
+</div>
+
+<h3 id="s56">5.6 帶錨點的反思 Prompt</h3>
+
+<p>「翻譯 → 反思 → 依反思修訂」的迭代架構本身有效，但它有一個典型的失效模式，而且失效時看起來非常專業。</p>
+
+<div class="ex">
+<div class="hd">📝 示例 5-C｜自我反思如何產生「自信的超譯」</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">「私は……あなたの敵ではありません。信じてください」</div></div>
+
+<div class="row"><span class="tag yes">初譯（正確）</span>
+<div class="txt">「我……不是你的敵人。請相信我。」</div></div>
+
+<div class="row"><span class="tag no">無錨點的自我反思</span>
+<pre style="margin:.55rem 0"><code>反思：「信じてください」帶有懇求語氣，「請相信我」
+      過於平淡，缺乏情感張力。根據角色設定（前敵方
+      陣營的少女），此處應帶有脆弱與真誠感。</code></pre>
+<div class="txt">「我……並不是你的敵人。<mark class="b">求求你</mark>，請相信我。」</div>
+<p class="note">
+<b><code>ください</code> 是中性的禮貌請求，不是哀求。</b>「求求你」是模型依據「角色<u>應該</u>脆弱」這個<strong>自己推導出的設定</strong>加上去的——原文沒有這個資訊。<br><br>
+更麻煩的是：<b>這個修訂看起來完全合理，理由寫得也很專業。</b>這正是實證研究列舉的失效模式——對讀者知識的不現實假設，以及誤導性批評導致更差的翻譯結果<sup class="r"><a href="#r7">[7]</a></sup>。<br><br>
+而且它會惡化：<strong>自我精修流程會放大模型對自身輸出的偏好</strong><sup class="r"><a href="#r9">[9]</a></sup>。跑第二輪，它會保護「求求你」；跑第三輪，它會為「求求你」再加點什麼來配合。</p></div>
+
+<div class="row"><span class="tag yes">✓ 帶錨點的反思</span>
+<pre style="margin:.55rem 0"><code>【反思輸出】
+・「私は……」的停頓已由「我……」承接。✓ 無需修訂
+・「ではありません」是丁寧體否定，比「じゃない」正式
+  → 現譯「不是」偏口語，可考慮「並不是」以對應語體。
+  （依據：ではありません 的語體高度）
+・「信じてください」＝中性禮貌請求。現譯「請相信我」正確。
+  ★ 不得加強為哀求。原文無此依據。
+・無其他有依據的缺陷。</code></pre>
+<div class="txt">「我……並不是你的敵人。請相信我。」</div>
+<p class="note">只改了一個字，而且有依據。<br><br><b>有效的長思考翻譯框架都不是純自我反思</b>——它們配置了<strong>獨立的評估者</strong>來量化每一輪的品質，而非讓譯者自己說「我改好了」<sup class="r"><a href="#r19">[19]</a></sup>。</p></div>
+</div>
+</div>
+
+<div class="pb">
+<div class="ph"><span>帶錨點的反思｜僅用於重點章節</span><span class="hint">反思者 ≠ 譯者</span></div>
+<pre><code>以下是日文原文與一份中文譯稿。請提出修訂意見。
+
+
+═══════════════════════════════════════
+反思規則（硬性）
+═══════════════════════════════════════
+F1 只能指出「有原文依據」的缺陷。
+   每條意見必須引用原文的具體字詞。
+
+F2 不得從角色設定反推「此處應該有什麼情緒」。
+   ★ 情緒必須由原文的詞彙、句式或標點承載。
+   ★ 禁止句式：「根據角色設定，此處應帶有…」
+              「這裡的情感張力不足…」
+              「可以加強…的感覺」
+
+F3 不得提出「使譯文更美」類的意見。
+   判準只有三個：
+     信（有無漏增誤譯／視點／指代／術語）
+     達（有無翻譯腔／可讀性障礙）
+     切（語域是否貼合原文，★ 不是是否更美）
+
+F4 若找不到有依據的缺陷，輸出「無需修訂」並停止。
+   ★ 不要為了完成任務而製造意見。
+
+F5 對於「你認為可以更好但找不到原文依據」的地方，
+   一律歸類為「無依據・不修訂」，並列在末尾供人工參考。
+
+
+═══════════════════════════════════════
+輸出格式
+═══════════════════════════════════════
+===== FINDINGS =====
+| 段落 | 原文字詞 | 現譯 | 缺陷（維度＋具體） | 建議 |
+（若無，寫「無需修訂」）
+
+===== NO-BASIS =====
+（你認為可改進但找不到原文依據的項目。僅供參考，不執行。）
+
+===== STOP =====
+是否建議再跑一輪？（是／否＋理由）
+★ 若本輪 FINDINGS 為空或僅有標點級項目，一律答「否」。
+
+
+【日文原文】{{...}}
+【中文譯稿】{{...}}
+【設定包】{{...}}</code></pre>
+</div>
+
+<div class="box w">
+<span class="lab">啟用條件（不要預設開啟）</span>
+<ul class="tight" style="margin-bottom:0">
+<li>只在<strong>重點章節</strong>使用（卷首卷尾、劇情關鍵、雙關密集）。每多一輪，成本與超譯風險同步上升。</li>
+<li><strong>反思者必須不是譯者</strong>——不同模型，或至少不同 session 且譯稿匿名。</li>
+<li><strong>設停止條件</strong>：連續一輪「無需修訂」即停；或最多兩輪。實證顯示強迫模型超出自身停止點繼續推理會損害品質<sup class="r"><a href="#r5">[5]</a></sup>。</li>
+<li><strong>每輪都要回原文。</strong>無外部錨點的迭代是放大器，不是修正器。</li>
+<li><code>NO-BASIS</code> 區是刻意設計的洩壓閥——它讓模型有地方放「我想改但沒依據」的衝動，而不是把它們偽裝成有依據的意見。</li>
+</ul>
+</div>
+
+<h3 id="s57">5.7 MQM-lite 標註 Prompt</h3>
+
+<p>這個 prompt 不產出譯文，它產出<strong>你的錯誤分布</strong>。它是整套流程唯一的學習機制——沒有它，第 20 章還在犯第 1 章的錯。</p>
+
+<div class="pb">
+<div class="ph"><span>MQM-lite 標註｜每章一次</span><span class="hint">約 20 分鐘 / 章</span></div>
+<pre><code>你是機器翻譯品質評估標註者。請對以下譯稿做錯誤區段標註。
+
+★ 你的任務不是改進譯文，是【標註並分類錯誤】。
+★ 不要輸出修訂稿。
+
+
+═══════════════════════════════════════
+標註方式
+═══════════════════════════════════════
+逐段掃描。對每一個錯誤：
+  1. 標出錯誤的中文區段（引用原字串）
+  2. 引用對應的日文原文字詞
+  3. 指定類別（見下）
+  4. 指定嚴重度（見下）
+
+★ 一個錯誤只標一次，選最主要的類別。
+★ 若某段沒有錯誤，不要為了湊數而標註。
+★ 若你不確定是否為錯誤，標記 UNSURE，不要算入計分。
+
+
+═══════════════════════════════════════
+類別
+═══════════════════════════════════════
+【準確性】
+  A1 漏譯（原文有，譯文無）
+  A2 增譯（譯文有，原文無）
+  A3 誤譯（語義錯誤）
+  A4 主語／說話者錯誤
+  A5 視點方向錯誤（來去、過來過去、授受方向）
+  A6 指代錯誤
+  A7 態與時錯誤（被動類型、否定範圍、體）
+
+【術語】
+  T1 未套用設定包
+  T2 前後不一致
+  T3 套用了他作專名或錯誤官方譯名
+
+【流暢度】
+  F1 語法錯誤
+  F2 翻譯腔
+  F3 搭配不當
+  F4 標點與排版
+
+【語域・切】
+  R1 角色語域錯誤（該角色不會這樣說話）
+  R2 語體升高（原文口語，譯文書面）
+  R3 語體降低（原文正式，譯文過於隨便）
+  R4 成語濫用或誤用
+  R5 語氣詞過密
+
+【篇章】
+  D1 指代鏈斷裂
+  D2 批次接縫
+  D3 伏線措辭不一致
+  D4 重複用詞
+
+
+═══════════════════════════════════════
+嚴重度與權重
+═══════════════════════════════════════
+  CRITICAL  25  整段誤譯／劇情關鍵點翻反／漏整段
+  MAJOR      5  讀者會被誤導或讀不懂；說話者錯；
+                不可逆的資訊添加（如性別劇透）
+  MINOR      1  讀者能理解但明顯不自然或不一致
+  PUNCT    0.1  純標點與排版
+
+
+═══════════════════════════════════════
+輸出格式
+═══════════════════════════════════════
+===== ANNOTATIONS =====
+| 段落 | 中文區段 | 日文依據 | 類別 | 嚴重度 |
+
+===== SCORE =====
+字數：__
+加權錯誤分：__
+每千字加權錯誤分：__
+★ 不要換算成百分制（會製造虛假精度）
+
+===== DISTRIBUTION =====
+| 類別 | 次數 | 加權分 |
+（依加權分排序）
+
+===== TOP-3 PATTERNS =====
+本章最主要的三個錯誤模式，以及各自的建議去向：
+  → 設定包（詞的問題）
+  → prompt 硬規則（行為的問題）
+  → 場景宣告（脈絡的問題）
+  → 機械 QA（可自動化的問題）
+
+===== UNSURE =====
+（不確定是否為錯誤的項目，不算入計分）
+
+
+【日文原文】{{...}}
+【中文譯稿】{{...}}
+【設定包】{{...}}</code></pre>
+</div>
+
+<div class="box k">
+<span class="lab">TOP-3 PATTERNS 是這個 prompt 的真正產出</span>
+<p>分數本身只用來看趨勢。<strong>真正有價值的是「錯誤模式 → 該修哪裡」的映射</strong>：</p>
+<ul class="tight" style="margin-bottom:0">
+<li>錯誤集中在 <b>A4 說話者</b> → 修<strong>場景宣告</strong>（在場名單不完整）</li>
+<li>錯誤集中在 <b>A2 增譯</b> → 修<strong>潤色 prompt 的 N1 具名禁用清單</strong>（把實際出現的詞加進去）</li>
+<li>錯誤集中在 <b>T1/T2 術語</b> → 修<strong>設定包</strong>＋加強<strong>機械 QA</strong></li>
+<li>錯誤集中在 <b>R2 語體升高</b> → 修<strong>文風負向範例</strong>（用本章實際出錯的句子當範例）</li>
+<li>錯誤集中在 <b>D2 批次接縫</b> → 改<strong>批次切分方式</strong>或加強統稿</li>
+<li>錯誤集中在 <b>F4 標點</b> → 這根本不該進人工，寫成 regex（§6）</li>
+</ul>
+</div>
+
+<h3 id="s58">5.8 失效 → 補丁對照表</h3>
+
+<p>這一節是給實際跑起來之後用的。當你觀察到某個症狀，直接查該加哪一行。</p>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">你觀察到的症狀</th><th>要加的 prompt 補丁</th></tr></thead>
+<tbody>
+<tr><td>譯文裡出現「艾德：」等說話者標籤</td><td>盲譯 T3 加具名禁止；並在機械 QA 加 regex <code>^[^「]{1,6}：</code></td></tr>
+<tr><td>參考上下文被一起翻譯了</td><td>把【參考上下文】改成<strong>只放摘要而非原文</strong>，或改用場景宣告的「前場銜接」欄取代</td></tr>
+<tr><td>段落數對不上</td><td>盲譯 T1 加「輸出前請自行清點段落數並在 FLAGS 區報告」；機械 QA 設為致命級</td></tr>
+<tr><td>說話者總是判錯</td><td>檢查<strong>場景宣告的在場名單是否完整</strong>。九成的說話者錯誤源於名單漏人，不是模型能力問題</td></tr>
+<tr><td>某角色講話越來越像另一個角色</td><td>設定包的「語域」欄改成<strong>對比式描述</strong>：「比艾德句子完整，比莉潔特隨意」</td></tr>
+<tr><td>語氣詞越來越多</td><td>R7 從描述性改成<strong>可計數</strong>：「本場景語氣詞總數不得超過 N 個」，並要求在輸出中報告用量</td></tr>
+<tr><td>成語濫用</td><td>把配額移到<strong>場景宣告</strong>（帶「全章已用 M」），讓每個批次都看見全域用量</td></tr>
+<tr><td>潤色階段偷偷加詞</td><td>把實際出現的詞逐一加進 N1/N4 的<strong>具名禁用清單</strong>。抽象禁止無效，具名有效</td></tr>
+<tr><td>裁決理由都是「更有畫面感」</td><td>S3 的禁用詞清單加上你實際看到的那些詞；並加「若寫不出具體依據，標 ESCALATE」</td></tr>
+<tr><td>兩份草稿越來越像，歧異訊號變弱</td><td>檢查是否<strong>同家族模型</strong>；並讓兩份草稿的<strong>文風範例略作變化</strong>（設定包必須共用，範例可不同）</td></tr>
+<tr><td>裁決結果總是偏向某一個位置</td><td>位置偏誤。<strong>加強洗牌</strong>，關鍵段落正反序各跑一次比對<sup class="r"><a href="#r10">[10]</a></sup></td></tr>
+<tr><td>反思一輪比一輪糟</td><td>加 F4「找不到依據就輸出無需修訂」＋硬性停止條件（最多兩輪）<sup class="r"><a href="#r5">[5]</a></sup></td></tr>
+<tr><td>本地小模型的草稿品質下降</td><td><strong>關掉它的 JUDGE 區</strong>，只留 R 系列<sup class="r"><a href="#r6">[6]</a></sup></td></tr>
+<tr><td>模型不確定時會猜而不報告</td><td>FLAGS 區加「若本段沒有任何不確定項，請明確寫『無』」——強制它做這個判斷</td></tr>
+<tr><td>整章讀起來像換了三個譯者</td><td>缺全章統稿（§5.5）。這是唯一的解</td></tr>
+<tr><td>術語漂移抓不完</td><td>不要靠 prompt。這是<strong>機械 QA 的工作</strong>（§6），成本近零且百分之百可靠</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ═══════ 6 ═══════ -->
+<section id="s6">
+<h2><span class="n">06</span>機械 QA（regex 清單）</h2>
+
+<p>這一步不需要 AI，只需要腳本或任何支援 regex 的編輯器。它是整個流程中<strong>最便宜、最可靠</strong>的品質收益，而且抓的正好是最難用肉眼發現的錯誤。</p>
+
+<div class="box k">
+<span class="lab">如果只做一件事，做這個</span>
+<p>它不需要判斷力、不需要 token、可完全自動、每次都給出相同結果。而它抓的「漏段」是通讀時最容易滑過去的錯誤——因為缺少的那段不在那裡，你的眼睛不會被任何東西絆住。</p>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">檢查</th><th class="nw">嚴重度</th><th>怎麼查</th></tr></thead>
+<tbody>
+<tr><td><b>段落數比對</b></td><td>致命</td><td><code>count(原文段) == count(譯文段)</code></td></tr>
+<tr><td><b>段落編號連續性</b></td><td>致命</td><td>抽出 <code>\[P(\d+)\]</code>，檢查缺號、重號、順序</td></tr>
+<tr><td>假名殘留</td><td>重大</td><td><code>[\u3040-\u309F\u30A0-\u30FF]</code>（排除設定包白名單）</td></tr>
+<tr><td>引號不配對</td><td>重大</td><td><code>count(「) == count(」)</code>；<code>count(『) == count(』)</code></td></tr>
+<tr><td>殘留說話者標籤</td><td>重大</td><td><code>^[^「『]{1,8}：</code>（行首非引號起，短字串接全形冒號）</td></tr>
+<tr><td>殘留流程標註</td><td>重大</td><td><code>（推理|判定|說話者|\[\?\]|※|信心|LOW|ESCALATE</code></td></tr>
+<tr><td>佔位符殘留</td><td>重大</td><td><code>\{\{.*?\}\}</code>；<code>《.*?》</code>（ルビ未處理）</td></tr>
+<tr><td>術語掃描</td><td>重大</td><td>對每個設定包條目：若原文含日文鍵，檢查譯文是否含中文值；並掃描「禁止寫法」清單</td></tr>
+<tr><td>日式全角空白</td><td>輕微</td><td><code>[！？]\u3000</code> 或 <code>[！？][ \t]</code></td></tr>
+<tr><td>刪節號不規範</td><td>輕微</td><td><code>\.{2,}</code>；<code>…(?!…)</code>（單個 … 應為 ……）</td></tr>
+<tr><td>破折號不統一</td><td>輕微</td><td><code>[―─—](?![―─—])</code>；統一為 <code>——</code></td></tr>
+<tr><td>半角標點混入</td><td>輕微</td><td><code>[\u4e00-\u9fff][,\.\?!:;]</code>（漢字後接半角標點）</td></tr>
+<tr><td>段首殘留空格</td><td>輕微</td><td><code>^[\u3000 ]+</code></td></tr>
+<tr><td>簡體殘留</td><td>輕微</td><td>簡體字表掃描；<b>並掃描轉換誤換</b>（著/着、乾/干、余/餘、臺詞/台詞）</td></tr>
+<tr><td>地區用語</td><td>輕微</td><td>自建字表：視頻→影片、質量→品質、信息→資訊、煙花→煙火、軟件→軟體</td></tr>
+<tr><td><b>重複用詞</b></td><td>輕微</td><td>統計四字格與非常用詞頻次，≥3 次者列出人工判斷</td></tr>
+<tr><td>成語配額</td><td>輕微</td><td>四字成語表比對，計數 vs 配額</td></tr>
+<tr><td>語氣詞密度</td><td>輕微</td><td><code>[呢喔啦嘛吧唷欸](?=[」』。！？])</code> 計數，逐角色統計需先切分對話</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box i">
+<span class="lab">最小實作</span>
+<p>不會寫程式也能做前四項：把原文與譯文各自貼進編輯器，用「取代全部」的計數功能查引號數量，用尋找功能查假名（貼一個 <code>あ</code> 進去搜不到就算過），段落數用行數計算。<strong>這四項已經覆蓋了機械 QA 大部分的價值。</strong></p>
+<p style="margin-bottom:0">若能寫十行腳本，把整張表做成一個檢查函式，之後每章跑一次，永久受益。</p>
+</div>
+</section>
+
+<!-- ═══════ 7 ═══════ -->
+<section id="s7">
+<h2><span class="n">07</span>十步流程總覽</h2>
+
+<ol class="steps">
+<li><b>前處理</b><span class="d">清理來源噪音（作者注、感想欄、挿絵說明、OCR 錯字 ロ/口・一/ー/―）→ 標記轉為安全佔位符（ルビ、傍点、字下げ）→ 段落編號 <code>[P###]</code> → 按場景切分</span></li>
+<li><b>設定包＋場景宣告</b><span class="d">§4 的 JSON ＋ §5.1 的逐場景宣告。可讓模型先讀整章產生切分草稿，你再校正</span></li>
+<li><b>盲譯</b><span class="d">2–3 個不同家族模型，各自獨立 session（靠架構保證獨立，不靠指令）。設定包共用，文風範例可略異。§5.2</span></li>
+<li><b>匿名洗牌</b><span class="d">標為譯本 A/B/C（含裁決模型自己那份），每批重新隨機排序</span></li>
+<li><b>融合裁決</b><span class="d">新 session。逐句列歧異 → 回原文核對 → 依信／達／切具體診斷 → 四選項含「另擬新譯」→ 檢查全域約束。§5.3</span></li>
+<li><b>潤色</b><span class="d">★ 原文必須在場。N1–N9 硬性禁止，每處改動須附原文依據。§5.4</span></li>
+<li><b>全章統稿</b><span class="d">清空所有草稿與評語。授權跨段改寫。查接縫／指代鏈／術語／成語分佈／伏線／節奏。★ 章節標題此時定案。§5.5</span></li>
+<li><b>機械 QA</b><span class="d">段落數、編號連續性、引號配對、術語掃描、殘留標註、假名、標點、簡繁。§6</span></li>
+<li><b>人工抽查</b><span class="d">★ 不要通讀。只查五類位置（見下表）</span></li>
+<li><b>回饋累積</b><span class="d">MQM-lite 標註 → TOP-3 錯誤模式 → 分別回饋到設定包（詞）／prompt 硬規則（行為）／場景宣告（脈絡）／機械 QA（可自動化）。§5.7</span></li>
+</ol>
+
+<h4>步驟 9 的抽查優先序</h4>
+<div class="tw">
+<table>
+<thead><tr><th class="nw">優先</th><th>位置</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>🔴 最高</td><td>裁決標記 <b>LOW / ESCALATE</b> 的段落</td><td>模型自陳不確定，這是最誠實的訊號</td></tr>
+<tr><td>🔴 最高</td><td>各譯本<b>分歧度最大</b>的段落</td><td>分歧意味著原文確實有歧義或難度</td></tr>
+<tr><td>🔴 最高</td><td>裁決<b>理由與結論不符</b>的段落</td><td>不忠實推理的標誌<sup class="r"><a href="#r7">[7]</a></sup>。結論碰巧對也會導致後續錯誤類推</td></tr>
+<tr><td>🟡 高</td><td>雙關、諺語、文化典故、<b>章節標題</b></td><td>言外之意最可能整段錯</td></tr>
+<tr><td>🟡 高</td><td>劇情關鍵轉折、伏線埋設處</td><td>錯誤代價最高，且後續章節會建立在錯誤之上</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>如何量化「分歧度」</h4>
+<ul class="tight">
+<li><strong>最簡（零成本）</strong>：讓裁決模型在 VERDICTS 表直接標註每項的信心（HIGH/MED/LOW）。</li>
+<li><strong>進階</strong>：計算各譯本的句級編輯距離或嵌入相似度，低於門檻自動標記。</li>
+<li><strong>免費副產品</strong>：這張分歧地圖同時是抽查清單、錯誤模式來源，以及 §10 成本分流的依據。</li>
+</ul>
+</section>
+
+<!-- ═══════ 8 ═══════ -->
+<section id="s8">
+<h2><span class="n">08</span>專項場景</h2>
+
+<h3>密集對話段落</h3>
+
+<div class="ex">
+<div class="hd">📝 示例 8-A｜六人聚餐，原文無任何說話者提示</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">「はーい！乾杯！」<br>「うむ、良い酒じゃ」<br>「先輩、もう飲み過ぎですよ？」<br>「う、うるさいな……まだ三杯目だし」<br>「ふふ、楽しそうですわね」<br>「……」</div></div>
+
+<div class="row"><span class="tag n">JUDGE 區（不進入譯文）</span>
+<pre style="margin:.55rem 0"><code>在場名單（依場景宣告）：
+  米娜・格雷爾・尤里・艾德・莉芙・蒂亞
+
+J1 說話者
+1 「はーい！乾杯！」→ 起頭 + 高昂語調 → 米娜。HIGH
+2 「良い酒じゃ」→ 語尾 じゃ（老者役割語）→ 格雷爾。HIGH
+3 「先輩、…ですよ？」→ 丁寧體 + 稱對方「先輩」→ 尤里。HIGH
+4 「う、うるさいな……だし」→ 對第3句的回應，
+   被稱「先輩」者 → 艾德。HIGH
+5 「ですわね」→ 大小姐役割語 → 莉芙。HIGH
+6 「……」→ 在場名單剩餘者為蒂亞。
+   ★ 但沉默不必然屬於「還沒說話的人」——
+     也可能是已說話者的二次反應。
+   → 信心 LOW，寫進 FLAGS
+
+R7 語氣詞預算：本段 6 句，原文有 5 個役割語標記
+   → 依 1/3 密度，中文顯化上限 1–2 處
+   → 落點選擇：莉芙（唯一需與眾人形成語域對比者）</code></pre></div>
+
+<div class="row"><span class="tag yes">TRANSLATION 區（交付內容）</span>
+<div class="txt">「來——乾杯！」<br>「嗯，好酒。」<br>「前輩，你是不是喝太多了？」<br>「吵、吵死了……這才第三杯而已。」<br>「呵呵，看起來很開心呢。」<br>「……」</div>
+<p class="note">
+<b>① 沒有任何角色名標籤。</b>原文沒有，譯文就不能有。日文靠役割語辨識說話者，中文靠<strong>語域差異</strong>——這正是本段譯文的工作：完整句式（尤里）vs 短句省略（艾德）vs 軟化句式（莉芙）。<br>
+<b>② 六句只有一個「呢」。</b>原文有五個役割語標記，全部顯化就變成五種腔調的展示會。<br>
+<b>③「好酒」不加「啊」。</b><code>うむ</code> 已由「嗯」承接，<code>じゃ</code> 的老者感由句子的簡短與斷定語氣承接。<strong>加「啊」是雙重標記。</strong><br>
+<b>④ <code>[?]</code> 進 FLAGS 區，不進譯文。</b>它是給人看的工單，不是譯文的一部分。</p></div>
+</div>
+</div>
+
+<h3>戰鬥／動作場面</h3>
+
+<div class="ex">
+<div class="hd">📝 示例 8-B｜節奏與「不加料」如何並存</div>
+<div class="bd">
+<div class="row"><span class="tag jp">原文</span>
+<div class="txt j">ヒュンッと風を切る音。<br>ガキンッ！　剣と剣がぶつかり合い、火花が散る。<br>「はぁ……はぁ……」<br>ズルズルと後ろに押されていく。足元がぐらつく。<br>ドクンと心臓が大きく鳴った。<br>——まだ、負けない。</div></div>
+
+<div class="row"><span class="tag no">✗ 逐詞直譯</span>
+<div class="txt">發出切割風的聲音。<br>鏗！劍和劍碰撞在一起，火花散開了。<br>「呼……呼……」<br>慢慢地被推到後面。腳下搖晃了。<br>心臟大聲地跳了一下。<br>——還沒有輸。</div>
+<p class="note">問題不是「不夠美」，是<strong>擬聲擬態詞全部照字面處理，節奏沒有被翻譯</strong>。「發出切割風的聲音」把音效變成一個名詞短語，完全喪失瞬時性。</p></div>
+
+<div class="row"><span class="tag mid">△ 加料版（常見的「文采化」結果）</span>
+<div class="txt">一道破空之聲<mark class="b">劃過耳際</mark>。<br>鏗鏘！<mark class="b">雙劍猛然交擊，迸出一串火花</mark>。<br>「呼……呼……」<br>腳底一寸寸被逼退，重心不住搖晃。<br><mark class="b">胸腔深處</mark>，心臟猛地一跳。<br>——我還沒有輸。</div>
+<p class="note">氣勢對了，但四處超譯：<br>
+・<b>「劃過耳際」</b>新增聽者的感官定位<br>
+・<b>「一串火花」</b>新增形狀資訊（<code>散る</code>＝四散，不含「串」）<br>
+・<b>「胸腔深處」</b>新增身體部位（原文只有 <code>心臓</code>）<br>
+・第 4 行把原文的<b>兩個短句合成一句</b>——這違反了「短句營造節奏」自己的原則</p></div>
+
+<div class="row"><span class="tag yes">✓ 有節奏但不加料</span>
+<div class="txt">一道破空之聲。<br>鏗鏘！雙劍相擊，火花四散。<br>「呼……呼……」<br>他一寸寸被逼退。腳下一晃。<br>心臟猛地一跳。<br>——我還沒有輸。</div>
+<p class="note">
+<b>節奏由三個手段達成，都不需要加詞：</b><br>
+① <b>減字。</b>「發出切割風的聲音」（9 字）→「一道破空之聲」（6 字）。<strong>戰鬥場面的力量來自字少，不是字美。</strong><br>
+② <b>保留原文的句界。</b><code>後ろに押されていく。足元がぐらつく。</code> 是兩句，譯文就是兩句——「他一寸寸被逼退。腳下一晃。」兩個短句的頓挫，正是原文的節奏。<br>
+③ <b>擬聲詞依策略分流</b>（J9 的實際應用）：<br>
+　<code>ヒュンッ</code>（敘述中的風聲）→ 名詞化「破空之聲」<br>
+　<code>ガキンッ</code>（獨立音效）→ 中文擬聲「鏗鏘」<br>
+　<code>ズルズル</code>（持續）→ 「一寸寸」<br>
+　<code>ドクン</code>（<strong>瞬間單次</strong>）→ 「猛地一跳」<br><br>
+<b>★ <code>ドクン</code> vs <code>ドキドキ</code>：</b>前者瞬間，後者持續反覆。這裡若用「心跳加速」就錯了體。<strong>這是固定對照表無法處理、決策樹才能處理的區別。</strong></p></div>
+</div>
+</div>
+
+<h3>同一角色的敬語切換</h3>
+
+<div class="ex">
+<div class="hd">📝 示例 8-C｜尤里對前輩與對後輩</div>
+<div class="bd">
+<div class="row"><span class="tag jp">對前輩艾德（丁寧體）</span>
+<div class="txt j">エド先輩、この任務、一緒に行かせてもらえませんか？</div>
+<div class="txt" style="margin-top:.35rem">「艾德前輩，這次的任務……不知道能不能讓我跟您一起去？」</div>
+<p class="note">禮貌由<b>迂迴請求句式</b>＋<b>「您」</b>＋<b>停頓</b>承擔。零語氣詞。</p></div>
+
+<div class="row"><span class="tag jp">對後輩米娜（隨意體）</span>
+<div class="txt j">ミーナ、お前また遅刻だぞ</div>
+<div class="txt" style="margin-top:.35rem">「米娜，你又遲到了。」</div>
+<p class="note">
+<b>三個判斷：</b><br>
+① <b>句式縮短、去掉迂迴。</b>這是語體降低的主要手段。<br>
+② <b><code>お前</code> 譯成「你」而非「妳」</b>——除非設定包標明米娜「性別可顯化」。日文人稱不帶性別，中文帶，這是必須每次檢查的<strong>信</strong>層面問題。<br>
+③ <b><code>ぞ</code> 不譯成「啊」。</b>斷定語氣已由句子的簡短與句號承載。加「啊」會讓尤里聽起來在撒嬌，與「訓斥後輩」的語用功能相反。<br><br>
+<b>★ 同一角色的兩種語體，靠的是句式長度與稱謂，不是語氣詞的有無。</b>這是役割語處理的核心原則。</p></div>
+</div>
+</div>
+</section>
+
+<!-- ═══════ 9 ═══════ -->
+<section id="s9">
+<h2><span class="n">09</span>驗證：怎麼知道變好了</h2>
+
+<div class="box w">
+<span class="lab">最重要的一句</span>
+<p><strong>模型說合成版更好，不是證據。</strong>這套流程比單次翻譯貴五到七倍。沒有驗證機制，你無法知道自己買到的是品質還是儀式。</p>
+</div>
+
+<h3>三層驗證，各有分工</h3>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">工具</th><th>回答什麼問題</th><th>成本</th></tr></thead>
+<tbody>
+<tr><td><b>QE 分數</b><br><span class="note">篩選器</span></td><td>「哪些段落<b>可能</b>有問題」</td><td>低・可自動</td></tr>
+<tr><td><b>MQM-lite</b><br><span class="note">診斷器</span></td><td>「錯在哪一類，該修哪個組件」</td><td>中・約 20 分/章</td></tr>
+<tr><td><b>盲測</b><br><span class="note">裁決器</span></td><td>「這個流程配置值不值得」</td><td>高・每 5–10 章一次</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>三者不可互相替代。</strong>QE 分數不能告訴你該修什麼；MQM-lite 不能告訴你流程整體是否值得；盲測不能告訴你錯誤集中在哪一類。</p>
+
+<h3>MQM-lite：把「感覺變好」變成可數的東西</h3>
+
+<p>機器翻譯領域的標準做法是 MQM——由譯者標註錯誤區段，每段標註<strong>類別</strong>與<strong>嚴重度</strong>，並依權重加總<sup class="r"><a href="#r15">[15]</a></sup>。WMT 近年也採用簡化的 ESA（錯誤區段標註），它結合 MQM 的區段標記與整體評分，在相同品質水準下比 MQM 更快更便宜，且不需昂貴的專家<sup class="r"><a href="#r14">[14]</a><a href="#r18">[18]</a></sup>。</p>
+
+<p>§5.7 的 prompt 就是為輕小說改寫的輕量版。<strong>報告方式：每千字加權錯誤分</strong>，逐章記錄看趨勢。<strong>不要換算成百分制</strong>——那會製造虛假精度。</p>
+
+<h3>盲測：唯一能回答「值不值得」的方法</h3>
+
+<ol>
+<li>取一章，同時產出：<b>甲</b>＝單模型＋設定包＋機械 QA（低成本路線）／<b>乙</b>＝完整十步流程</li>
+<li><strong>去除所有標識，隨機排序</strong></li>
+<li>交給人，或交給<strong>完全沒參與過本流程的第三方模型</strong>評選</li>
+<li>同時各跑一次 MQM-lite，比較加權錯誤分</li>
+</ol>
+
+<div class="box r">
+<span class="lab">你可能得到的結果（要準備好接受）</span>
+<p>對<strong>對話密集、多角色、視點頻繁切換</strong>的章節，完整流程通常明顯勝出——因為它降低了崩壞率，而這正是多模型共識的真實強項<sup class="r"><a href="#r1">[1]</a></sup>。</p>
+<p style="margin-bottom:0">對<strong>單一視點、敘述為主、無文化難點</strong>的章節，兩者可能無顯著差異。<strong>這不是流程失敗，這是分流的依據</strong>（§10）。</p>
+</div>
+
+<h3>自動指標：可以用，但知道它會騙你</h3>
+
+<p>無參考的品質評估（QE）指標已不再遠遠落後於有參考指標<sup class="r"><a href="#r16">[16]</a></sup>，COMETKiwi 這類模型在 WMT 評測中與人類判斷相關性很高<sup class="r"><a href="#r17">[17]</a></sup>。用來做<strong>低成本篩選</strong>是合理的：找出分數異常低的段落，排進人工佇列。</p>
+
+<div class="box w">
+<span class="lab">兩個必須知道的陷阱</span>
+<p><strong>① QE 指標會給人類譯文低分。</strong>有研究發現，在一組比較中 COMETKiwi 給機器翻譯最高分、給<strong>官方人類譯文最低分</strong>，與人類排名相反<sup class="r"><a href="#r17">[17]</a></sup>。文學與輕小說翻譯正是這類指標最不擅長的領域——因為好的文學翻譯往往「不字面」。</p>
+<p style="margin-bottom:0"><strong>② 絕對不要用 BLEU。</strong>模型會改寫、重組、把慣用語自然化。一份忠實優秀的譯文可能與參考譯文幾乎沒有 n-gram 重疊卻完全正確；反之字面直譯的誤譯可能因高重疊而得高分。<strong>在輕小說翻譯上，BLEU 的訊號方向經常是反的。</strong></p>
+</div>
+</section>
+
+<!-- ═══════ 10 ═══════ -->
+<section id="s10">
+<h2><span class="n">10</span>成本分流</h2>
+
+<p>完整流程的 token 與時間約為單次翻譯的 <strong>5–7 倍</strong>。二十卷長篇不可能全程全跑，也沒有必要。</p>
+
+<p>正確策略與研究方向一致：<strong>依難度動態分配計算量</strong>。有研究明確提出應依翻譯難度調整推理長度<sup class="r"><a href="#r4">[4]</a></sup>；WMT 2025 亦採用難度取樣集中評估資源<sup class="r"><a href="#r18">[18]</a></sup>。你手上的分歧地圖就是現成的難度訊號。</p>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">層級</th><th>觸發條件</th><th>執行步驟</th><th class="nw">相對成本</th></tr></thead>
+<tbody>
+<tr><td><b>T0<br>快速</b></td><td>敘述為主・單一視點・無對話・QE 分數正常</td><td>1 → 2 → 單模型盲譯 → 8 機械 QA</td><td>1×</td></tr>
+<tr><td><b>T1<br>標準</b></td><td>一般章節（<b>約佔 70–80%</b>）</td><td>1 → 2 → 3（兩模型）→ 4 → 5 → 6 → 8</td><td>3×</td></tr>
+<tr><td><b>T2<br>完整</b></td><td>對話密集・多角色・視點切換・分歧度高・QE 低分</td><td>全部 1–10</td><td>6×</td></tr>
+<tr><td><b>T3<br>重點</b></td><td>劇情關鍵章・卷首卷尾・雙關密集・伏線鋪設</td><td>全部 1–10 ＋ 三模型 ＋ 帶錨點反思（§5.6）＋ 逐句人工</td><td>10×+</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box i">
+<span class="lab">分流的兩層</span>
+<p><strong>章節層</strong>：整章分到 T0–T3。<br>
+<strong>段落層（更省）</strong>：整章跑 T1，但把「分歧度高／信心 LOW／QE 低分」的段落單獨升級到 T2 處理。</p>
+<p style="margin-bottom:0">第二種通常更划算——<strong>問題段落在一章裡往往只佔 5–15%</strong>。</p>
+</div>
+
+<p><strong>步驟 7（全章統稿）與步驟 8（機械 QA）不參與分流，永遠執行。</strong>它們是章級的，成本固定且低，但抓的是分流無法覆蓋的跨段問題。</p>
+</section>
+
+<!-- ═══════ 11 ═══════ -->
+<section id="s11">
+<h2><span class="n">11</span>翻譯記憶與 RAG</h2>
+
+<p>翻譯二十卷長篇時，把全部術語塞進 prompt 會遇到脈絡上限。近期的 agentic MT 系統以持久記憶儲存專有名詞、雙語摘要與快取，在文學文本上取得不錯的品質與風格控制——<strong>但編排與 token 成本高昂，且品質對「記憶衛生」與檢索位置很敏感</strong><sup class="r"><a href="#r12">[12]</a><a href="#r23">[23]</a></sup>。</p>
+
+<h4>正確的分層：不是所有一致性都需要向量檢索</h4>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">需求</th><th>正確工具</th><th>為什麼</th></tr></thead>
+<tbody>
+<tr><td>人名、地名、技能名、稱謂一致</td><td><b>精確字串比對 / 全文檢索</b></td><td>這些都是確定字串。向量檢索反而<b>把確定的東西模糊化</b>。這也是機械 QA 的工作</td></tr>
+<tr><td>詠唱句、口頭禪、固定台詞</td><td><b>字串鎖定表</b></td><td>需要的是「完全一致」，不是「語義相近」</td></tr>
+<tr><td>相似情境的文體回憶</td><td><b>向量檢索</b></td><td>這才是向量的用途。但必須設相似度門檻，並標記為「僅供參考」</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box w">
+<span class="lab">兩個技術陷阱</span>
+<p><strong>① 檢索方向。</strong>翻譯記憶的檢索應以<strong>原文側相似度（ja→ja）</strong>為索引——你要找的是「相似的日文情境」，不是「相似的中文句子」。以目標語做索引會找到用詞相近但語境不同的條目。</p>
+<p style="margin-bottom:0"><strong>② 檢索誘發的假一致性。</strong>假設第 20 卷的 <code>大丈夫</code> 檢索到第 2 卷已校對的「沒事的」，於是沿用。但<strong>第 2 卷的語境不同</strong>——<code>大丈夫</code> 依情境可以是「沒事的」（安慰）、「不用了」（拒絕）、「你還好嗎」（詢問）、「可以」（許可）。強行沿用會製造<strong>看起來一致、實際上錯</strong>的譯文，而且因為它「有記憶庫背書」，比一般錯誤更難被發現。<br><br><strong>對策：</strong>檢索結果一律標記為「參考，非權威」，且<strong>只用於風格與術語，不用於語義判定</strong>。語義判定的唯一權威是當前原文。</p>
+</div>
+
+<p class="note">RAG 需要程式能力。對大多數使用者，<strong>「精確字串比對的設定包 + 章末機械掃描」已覆蓋 RAG 八成的實際效益</strong>，且不會製造假一致性。建議只在真正超長篇（20 卷以上）且有技術能力時再考慮向量檢索。</p>
+</section>
+
+<!-- ═══════ 12 ═══════ -->
+<section id="s12">
+<h2><span class="n">12</span>工具與法律邊界</h2>
+
+<div class="box i">
+<span class="lab">關於工具資訊的時效</span>
+<p>工具的引擎數量、速度、模型能力變動極快。以下只描述<strong>用途分類</strong>，不列具體數字或排名——請自行以官方文件核對當前狀態。同理，任何「某模型在某任務上更強」的社群結論，都應標註觀察日期後再引用。</p>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th class="nw">用途</th><th>工具類型</th><th>在本流程中的位置</th></tr></thead>
+<tbody>
+<tr><td>網頁追連載</td><td>瀏覽器沉浸式翻譯擴充</td><td><b>不屬於本流程。</b>這是閱讀工具，不是產出工具</td></tr>
+<tr><td>批量處理 EPUB/TXT</td><td>支援術語表與角色設定注入的批量翻譯工具</td><td>步驟 3 的<b>草稿產生器之一</b></td></tr>
+<tr><td>本地部署</td><td>輕小說專用日中模型</td><td>步驟 3 的草稿之一。<b>★ 對這類模型關閉 JUDGE 區</b><sup class="r"><a href="#r6">[6]</a></sup></td></tr>
+<tr><td>機械 QA</td><td>正規表示式／任何腳本語言／支援 regex 的編輯器</td><td>步驟 8。<b>本流程唯一必須自建的工具，也是最值得的</b></td></tr>
+<tr><td>簡繁轉換</td><td>簡繁轉換工具 + 自建地區用語字表</td><td>步驟 8。<b>轉換本身會製造誤換，必須複查</b></td></tr>
+<tr><td>品質評估</td><td>COMET / COMETKiwi 一類</td><td>步驟 8–9 的篩選器。<b>不作為裁決依據</b>（§9）</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box w">
+<span class="lab">簡繁流程的必要提醒</span>
+<p>若流程中使用了以簡體輸出為主的模型（多數中國大陸開源專案如此），<strong>必須補一道簡→繁＋台灣化用詞轉換</strong>。而該轉換自身會製造新錯誤（詞彙級誤換，如「著／着」「乾／干」「臺詞／台詞」「余／餘」），因此必須進機械 QA 的字表掃描。</p>
+</div>
+
+<h3>法律與倫理邊界</h3>
+
+<p>以下是事實框架，非法律意見：</p>
+
+<ul>
+<li><strong>翻譯權屬於原作者。</strong>未經授權的翻譯本身即涉及改作，與是否收費、是否標註來源無關。</li>
+<li><strong>個人閱讀與公開散布是不同層級的行為。</strong>為自己閱讀而翻譯，與上傳、建站、組織漢化組，風險完全不同。</li>
+<li><strong>官方繁中版已上市時，應停止該卷的公開散布</strong>，並優先支持官方譯本。這既是法律考量，也是讓官方譯本持續存在的實際條件。</li>
+<li><strong>不要把未授權譯文與 AI 產出混入商業用途</strong>，包括接受打賞、置入廣告、或作為付費社群內容。</li>
+<li>使用商業 AI 服務時，注意其<strong>資料使用條款</strong>——上傳大量受版權保護的原文可能同時觸及服務條款與著作權兩層問題。</li>
+</ul>
+
+<p class="note">本指南的方法論是中性的技術描述。如何使用、承擔什麼後果，由使用者自行判斷。</p>
+</section>
+
+<hr class="d">
+
+<!-- ═══════ 速查 ═══════ -->
+<section id="sq">
+<h2><span class="n">✦</span>速查表</h2>
+
+<pre><code>【流程】
+1  前處理    清噪音・標記轉佔位符・段落編號・按場景切分
+2  設定包    JSON（見 §4）＋ 場景宣告（見 §5.1）
+3  盲譯      2–3 不同家族模型・獨立 session
+             CoT 僅限 JUDGE 區：說話者/主語/指代/授受/慣用/術語/擬聲
+4  匿名洗牌  標為 A/B/C（含裁決模型自己那份）・每批重排
+5  融合裁決  新 session・先只讀原文・逐句列歧異・回原文核對
+             四選項：採A / 採B / 融合 / ★另擬新譯
+             ★ 檢查全域約束（成語配額・語氣詞・段落數・排版）
+6  潤色      ★ 原文必須在場・N1–N9 禁止・改動須附原文依據
+7  全章統稿  清空草稿與評語・授權跨段改寫
+             查接縫/指代鏈/術語/成語分佈/伏線/節奏
+             ★ 章節標題此時定案
+8  機械 QA   段落數・編號・引號・術語・殘留標註・假名・標點・簡繁
+9  人工抽查  只查 LOW/高分歧/理由結論不符/雙關/劇情關鍵
+10 回饋      MQM-lite → TOP-3 模式 → 設定包/prompt/宣告/QA
+
+【三個維度】
+信 = 漏增誤譯・主語視點・指代・授受方向・術語
+達 = 翻譯腔・斷句・可讀性
+切 = 語域貼合原文（★ 不是「更美」）
+
+【推理邊界】
+✓ 判定：說話者/主語/指代/授受/慣用/態時/數量/術語/擬聲三變數
+✗ 品味：選詞/節奏/成語/畫面感/語氣詞選用/文采評分
+
+【三個偏誤與對策】
+自我偏好 → 草稿匿名（含自己那份）・裁決者非起草者
+位置偏誤 → 每批重新洗牌・關鍵段落正反序各跑一次
+不忠實推理 → 診斷須引用原文字詞・理由結論不符即交人工
+
+【分流】
+T0 快速 1×｜T1 標準 3×｜T2 完整 6×｜T3 重點 10×+
+★ 步驟 7、8 永遠執行，不參與分流
+
+【驗證】
+QE 篩選 → MQM-lite 診斷 → 盲測裁決　★ 禁用 BLEU
+
+【只做三件事的話】
+① 設定包　② 場景宣告　③ 機械 QA</code></pre>
+
+<div class="rule">◆ ◆ ◆</div>
+
+<div class="box k">
+<span class="lab">結語</span>
+<p>這套流程做的四件事是：<strong>把推理限制在推理有用的地方；把品質的第三維度定為「切」以對抗風格平庸化；在每一次判斷旁邊放一個外部錨點（原文、設定包、匿名化、獨立裁決者）；讓每一步都留下可以被檢查的痕跡。</strong></p>
+<p>它不會取代精通日文的人工翻譯——有些情境下訊息耗損是必然的，甚至根本找不到夠好的詞，這是翻譯本身的限制，不是工具的限制。</p>
+<p style="margin-bottom:0">但它能讓「偶爾整段全錯」變成「大部分時候可靠，而且你知道該去檢查哪裡」。<strong>對讀者與譯者而言，後者的價值遠大於平均分多零點幾。</strong></p>
+</div>
+</section>
+
+<!-- ═══════ refs ═══════ -->
+<section id="refs">
+<h2><span class="n">※</span>參考來源</h2>
+
+<p class="note">文中每一項技術主張都對應下列來源。<strong>若某項主張沒有標註來源，請視為方法論建議而非實證結論</strong>——例如「語氣詞密度 1/3」「成語每 500 字 2 個」都是經驗值，請自行用 §9 校準。</p>
+
+<ol class="refs">
+<li id="r1"><b>Multilingual KokoroChat: A Multi-LLM Ensemble Translation Method</b>（arXiv）— 多模型共識翻譯方法與 MetricX／XCOMET 實測數據。★ 注意其增益幅度：日→中方向共識法在 MetricX 勝出，XCOMET 與最強單模型持平。</li>
+<li id="r2"><b>Ensemble Large Language Models: A Survey</b>, <i>Information</i> 16(8), 2025 — LLM 集成方法綜述。</li>
+<li id="r3"><b>Fusion-of-N vs Best-of-N</b>（見 “Recovered in Translation: Efficient Pipeline for Automated Translation of Benchmarks and Datasets”, arXiv，及其引用之 Khairi et al., 2025）— 融合式聚合優於選擇式；測試時計算策略對翻譯品質的影響。</li>
+<li id="r4"><b>Unlocking Reasoning Capability on Machine Translation in Large Language Models</b>（arXiv）— 現行推理會降低翻譯品質；推理軌跡缺乏修正與探索；提出依難度動態調整推理長度。</li>
+<li id="r5"><b>Test-Time Scaling of Reasoning Models for Machine Translation</b>（arXiv:2510.06471）— 強制延長推理會引入噪音與重複，損害翻譯品質。</li>
+<li id="r6"><b>Chain-of-Thought Reasoning Improves Context-Aware Translation with Large Language Models</b>（arXiv:2510.18077）— CoT 效果高度依賴基座模型；弱基線模型被要求推理時各項指標下降。</li>
+<li id="r7"><b>Cognitive Reasoning in Translation: Evaluating Chain-of-Thought, Explaining, Metacognition, and Critique in Humans and LLMs</b>, Springer, 2025 — 頻繁的不忠實推理；推理品質與翻譯品質不對應；列舉「誤導性批評導致更差翻譯」等失效模式。</li>
+<li id="r8"><b>Self-Preference Bias in LLM-as-a-Judge</b>（arXiv:2410.21819）；<b>UDA: Unsupervised Debiasing Alignment for Pair-wise LLM-as-a-Judge</b>（arXiv:2508.09724）— 自我偏好偏誤的量化；真實名稱與匿名別名會影響判斷。</li>
+<li id="r9"><b>AI Self-preferencing in Algorithmic Hiring</b>（arXiv:2509.00462）及其所引 Xu et al., 2024；Panickssery et al., 2024 — 自我偏好偏誤跨任務（含翻譯）普遍存在，並<b>在自我精修流程中被放大</b>。</li>
+<li id="r10"><b>Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge</b>（arXiv:2406.07791）— 位置偏誤非隨機，受候選品質差距強烈影響；重排順序可緩解。</li>
+<li id="r11"><b>Karpinska &amp; Iyyer, Large language models effectively leverage document-level context for literary translation, but critical errors persist</b>（arXiv:2304.03245）— 段落層級錯誤數低於句子層級；關鍵錯誤持續存在。</li>
+<li id="r12"><b>Discourse Graph Guided Document Translation with Large Language Models</b>（arXiv:2511.07230）— agentic MT 的成本與「記憶衛生」敏感性；結構化與選擇性脈絡比更多脈絡更關鍵。</li>
+<li id="r13"><b>SAMAS: A Spectrum-Guided Multi-Agent System for Achieving Style Fidelity in Literary Translation</b> — LLM 產出語義正確但風格泛化平庸的系統性缺陷。</li>
+<li id="r14"><b>Kocmi et al., Error Span Annotation: A Balanced Approach for Human Evaluation of Machine Translation</b>, WMT 2024（arXiv:2406.11580）— ESA 協議；比 MQM 更快更便宜且不需專家。</li>
+<li id="r15"><b>Lommel et al., 2014；Freitag et al., 2021（MQM）</b>；<b>Learning from others' mistakes: Finetuning MT models with span-level error annotations</b>（arXiv:2410.16509）— MQM 錯誤類別、嚴重度與權重（non-translation 25／major 5／minor 1／minor 標點 0.1）。</li>
+<li id="r16"><b>MetricX-25 and GemSpanEval: Google Translate Submissions to the WMT25 Evaluation Shared Task</b>（arXiv:2510.24707）；<b>MetricX-24</b>（arXiv:2410.03983）；Unbabel COMET / CometKiwi — 無參考（QE）指標已接近有參考指標。</li>
+<li id="r17"><b>Specification-Aware Machine Translation and Evaluation for Purpose Alignment</b>（arXiv:2509.17559）— COMETKiwi 在 WMT23 與人類相關性最高；<b>但在該研究中給機器翻譯最高分、官方人類譯文最低分，與人類排名相反。</b></li>
+<li id="r18"><b>Findings of the WMT25 General Machine Translation Task</b>, ACL Anthology（WMT 2025）— 以 ESA 評估 60 個系統；採用難度取樣建立測試集。</li>
+<li id="r19"><b>DRT: Deep Reasoning Translation via Long Chain-of-Thought</b>（arXiv:2412.17498）— 有效的長思考翻譯框架配置獨立評估者量化每輪品質，而非純自我反思。</li>
+<li id="r20"><b>Reasoning for Translation: Comparative Analysis of Chain-of-Thought and Tree-of-Thought Prompting for LLM Translation</b>, ACL SRW 2025 — 不同提示策略表現差異大，且隨語言方向與複雜度變化。</li>
+<li id="r21"><b>Hu, Vamvas &amp; Sennrich, Source-primed multi-turn conversation helps large language models translate documents</b>, Findings of EMNLP 2025 — 先完整讀過原文再多輪逐段翻譯的架構。</li>
+<li id="r22">嚴復，《天演論・譯例言》— 「譯事三難：信、達、雅」。（將「雅」修訂為「切」為譯論界既有的一條路線，本指南採用同樣的問題意識。）</li>
+<li id="r23"><b>DelTA: An Online Document-Level Translation Agent Based on Multi-Level Memory</b>（arXiv:2410.08143）；TransAgents 相關研究 — 多層記憶的文件級翻譯代理。</li>
+<li id="r24">社群實作經驗（中文 ACG 討論區關於 AI 翻譯長篇日文輕小說的討論）— 主語誤判、整段誤譯、術語表的重要性、訊息耗損的必然性。<b>★ 引用社群結論時務必標註觀察日期，模型能力變動極快。</b></li>
+<li id="r25">工具官方文件（批量翻譯工具、本地日中模型、COMET 系列、簡繁轉換工具等）。<b>★ 功能與效能請以官方當前文件為準。</b></li>
+</ol>
+</section>
+
+</main>
+</div></div>
+
+<footer>
+<div class="wrap">
+<p style="margin:0"><b>日文輕小說中文翻譯工作流：方法、Prompt 與驗證</b></p>
+<p style="margin:.35rem 0 0">本指南為方法論整理，非法律意見。翻譯權屬於原作者，請自行判斷使用範圍與風險。<br>標註來源者為實證結論，未標註者為方法論建議。研究結論與工具狀態會變動，請定期核對。</p>
+</div>
+</footer>
+
+</body>
+</html>

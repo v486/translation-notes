@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta http-equiv="x-dns-prefetch-control" content="off">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>如何製作準確順暢的日文輕小說中文翻譯</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --accent2: #3498db;
+            --bg: #fdfbf7;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5a6a7a;
+            --border: #e8e0d4;
+            --code-bg: #f5f0e8;
+            --highlight: #fff3cd;
+            --success: #d4edda;
+            --info: #d6eaf8;
+            --warning: #fce4c0;
+            --danger: #f8d7da;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Noto Serif TC", "Source Han Serif TC", "Georgia", serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.9;
+            font-size: 16px;
+        }
+
+        /* Header */
+        .hero {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6741 50%, #8b4513 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '翻訳';
+            position: absolute;
+            font-size: 200px;
+            opacity: 0.05;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            margin-bottom: 12px;
+            position: relative;
+            letter-spacing: 2px;
+        }
+
+        .hero .subtitle {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            opacity: 0.85;
+            position: relative;
+            font-style: italic;
+        }
+
+        .hero .version {
+            margin-top: 16px;
+            font-size: 0.85rem;
+            opacity: 0.6;
+            position: relative;
+        }
+
+        /* Navigation */
+        .toc-container {
+            max-width: 860px;
+            margin: -30px auto 0;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .toc {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px 35px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+
+        .toc h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 6px 24px;
+        }
+
+        .toc a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.92rem;
+            padding: 5px 0;
+            display: block;
+            border-bottom: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .toc a:hover {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .toc a .num {
+            color: var(--accent2);
+            font-weight: bold;
+            margin-right: 6px;
+            font-family: 'Georgia', serif;
+        }
+
+        /* Main content */
+        .content {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        .chapter {
+            margin-bottom: 50px;
+        }
+
+        .chapter-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .chapter-num {
+            background: var(--accent);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .chapter-header h2 {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            color: var(--primary);
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            color: var(--primary);
+            margin: 28px 0 14px;
+            padding-left: 14px;
+            border-left: 4px solid var(--accent2);
+        }
+
+        h4 {
+            font-size: 1.02rem;
+            color: var(--text-light);
+            margin: 20px 0 10px;
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 14px;
+            text-align: justify;
+        }
+
+        /* Cards & Boxes */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 22px 26px;
+            margin: 18px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+
+        .card.highlight {
+            background: var(--highlight);
+            border-color: #f0d78c;
+        }
+
+        .card.info {
+            background: var(--info);
+            border-color: #aed6f1;
+        }
+
+        .card.success {
+            background: var(--success);
+            border-color: #a9dfbf;
+        }
+
+        .card.warning {
+            background: var(--warning);
+            border-color: #f0c78c;
+        }
+
+        .card.danger {
+            background: var(--danger);
+            border-color: #f1a9a9;
+        }
+
+        .card-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 16px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.88rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .code-block .comment {
+            color: #6c7086;
+        }
+
+        .code-block .keyword {
+            color: #cba6f7;
+        }
+
+        .code-block .string {
+            color: #a6e3a1;
+        }
+
+        .code-block .label {
+            color: #f9e2af;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 18px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8f6f2;
+        }
+
+        tbody tr:hover {
+            background: #eee8dc;
+        }
+
+        /* Example boxes */
+        .example {
+            background: var(--card-bg);
+            border-radius: 10px;
+            margin: 18px 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .example-header {
+            background: #34495e;
+            color: white;
+            padding: 8px 18px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .example-body {
+            padding: 18px;
+        }
+
+        .example-row {
+            margin-bottom: 12px;
+        }
+
+        .example-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .lang-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-right: 8px;
+            font-weight: bold;
+            vertical-align: middle;
+        }
+
+        .lang-tag.jp { background: #ffebee; color: #c62828; }
+        .lang-tag.cn { background: #e8f5e9; color: #2e7d32; }
+        .lang-tag.bad { background: #ffcdd2; color: #b71c1c; }
+        .lang-tag.good { background: #c8e6c9; color: #1b5e20; }
+        .lang-tag.note { background: #fff9c4; color: #f57f17; }
+
+        /* Lists */
+        .styled-list {
+            margin: 12px 0 12px 20px;
+        }
+
+        .styled-list li {
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        /* Flow chart */
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .flow-step {
+            background: var(--card-bg);
+            border: 2px solid var(--accent2);
+            border-radius: 10px;
+            padding: 12px 18px;
+            text-align: center;
+            font-size: 0.88rem;
+            font-weight: 600;
+            min-width: 120px;
+        }
+
+        .flow-step.primary {
+            background: var(--accent2);
+            color: white;
+        }
+
+        .flow-arrow {
+            font-size: 1.4rem;
+            color: var(--accent2);
+        }
+
+        /* Comparison */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 18px 0;
+        }
+
+        @media (max-width: 600px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comp-card {
+            border-radius: 10px;
+            padding: 18px;
+            border: 1px solid var(--border);
+        }
+
+        .comp-card.good {
+            background: #e8f8e8;
+            border-color: #a5d6a7;
+        }
+
+        .comp-card.bad {
+            background: #fde8e8;
+            border-color: #ef9a9a;
+        }
+
+        .comp-card h4 {
+            margin-top: 0;
+        }
+
+        /* Kbd */
+        kbd {
+            background: #eee;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            padding: 1px 6px;
+            font-size: 0.85em;
+            font-family: monospace;
+        }
+
+        /* Inline code */
+        code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* Tips callout */
+        .tip {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: #f0f7ff;
+            border-left: 4px solid var(--accent2);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0;
+        }
+
+        .tip-icon {
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .warn {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: #fff8f0;
+            border-left: 4px solid #e67e22;
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0;
+        }
+
+        /* Separator */
+        .sep {
+            text-align: center;
+            margin: 40px 0;
+            color: var(--text-light);
+            font-size: 1.2rem;
+            letter-spacing: 12px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* Print styles */
+        @media print {
+            .hero { padding: 30px 20px; }
+            .toc-container { margin-top: 0; }
+            .card, .example, .code-block { break-inside: avoid; }
+            body { font-size: 11pt; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .toc { padding: 20px; }
+            .toc-grid { grid-template-columns: 1fr; }
+            .chapter-header { gap: 10px; }
+            .chapter-num { width: 36px; height: 36px; font-size: 0.95rem; }
+            .code-block { padding: 14px; font-size: 0.82rem; }
+            th, td { padding: 8px 10px; }
+            .flow { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+
+        /* Smooth scrolling */
+        html { scroll-behavior: smooth; }
+
+        /* Back to top */
+        .back-top {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--accent);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.3rem;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .back-top.visible {
+            opacity: 1;
+        }
+
+        /* Download button */
+        .download-bar {
+            text-align: center;
+            padding: 20px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .download-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .download-btn:hover {
+            background: #c0392b;
+        }
+
+        /* strong text styling */
+        strong { color: #1a252f; }
+    </style></head>
+<body>
+
+<div class="download-bar">
+    <button class="download-btn" onclick="downloadHTML()">⬇ 下載本指南 (HTML)</button>
+</div>
+
+<div class="hero">
+    <h1>如何製作準確順暢的日文輕小說中文翻譯</h1>
+    <div class="subtitle">完整指南</div>
+    <div class="version">2026 年 4 月版 · 涵蓋雲端與本地 LLM 策略</div>
+</div>
+
+<div class="toc-container">
+    <nav class="toc">
+        <h2>📑 目錄</h2>
+        <div class="toc-grid">
+            <a href="#ch1"><span class="num">01</span> 引言：為什麼需要這份指南</a>
+            <a href="#ch2"><span class="num">02</span> 模型選擇策略</a>
+            <a href="#ch3"><span class="num">03</span> 翻譯工作流設計</a>
+            <a href="#ch4"><span class="num">04</span> Prompt 工程：系統提示詞範本</a>
+            <a href="#ch5"><span class="num">05</span> 日文輕小說翻譯的核心難點</a>
+            <a href="#ch6"><span class="num">06</span> 術語表與名詞統一管理</a>
+            <a href="#ch7"><span class="num">07</span> 上下文視窗的最佳運用</a>
+            <a href="#ch8"><span class="num">08</span> 後編輯與品質保證</a>
+            <a href="#ch9"><span class="num">09</span> 工具鏈與環境配置</a>
+            <a href="#ch10"><span class="num">10</span> 常見陷阱與解決方案速查</a>
+            <a href="#ch11"><span class="num">11</span> 進階技巧</a>
+            <a href="#ch12"><span class="num">12</span> 附錄與參考資源</a>
+        </div>
+    </nav>
+</div>
+
+<main class="content">
+
+    <!-- Chapter 1 -->
+    <section class="chapter" id="ch1">
+        <div class="chapter-header">
+            <div class="chapter-num">01</div>
+            <h2>引言：為什麼需要這份指南</h2>
+        </div>
+
+        <p>日文輕小說的中文翻譯，是機器翻譯中最具挑戰性的任務之一。它不僅涉及語言結構的根本差異（日文的 SOV 語序 vs. 中文的 SVO 語序），更涉及大量 ACGN 文化背景知識、角色語氣的精密再現、以及日文特有的省略主語現象。</p>
+
+        <p>2025–2026 年，大型語言模型（LLM）的翻譯能力已達到前所未有的水準。然而，「用 AI 翻譯」和「用 AI 翻譯得好」之間仍有巨大鴻溝。本指南將系統性地介紹如何利用現有的雲端與本地 LLM 工具，建立一套高品質、可復現的輕小說翻譯工作流。</p>
+
+        <div class="card info">
+            <div class="card-title">📌 本指南適用對象</div>
+            <p>希望利用 LLM 進行日→中輕小說翻譯的個人譯者、翻譯組、或技術愛好者。無論你使用雲端 API 還是本地部署模型，都能在本指南中找到適用的策略。</p>
+        </div>
+    </section>
+
+    <!-- Chapter 2 -->
+    <section class="chapter" id="ch2">
+        <div class="chapter-header">
+            <div class="chapter-num">02</div>
+            <h2>模型選擇策略</h2>
+        </div>
+
+        <p>翻譯品質不是由「模型大小」單一因素決定的。針對特定領域微調的小模型，在其擅長的場景中完全可能超越通用大模型。2026 年的業界共識是採用「混合模型策略」——針對不同內容層級使用不同的 LLM。</p>
+
+        <h3>2.1 雲端大模型：各有所長</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>模型</th>
+                        <th>最佳適用場景</th>
+                        <th>日中翻譯特點</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Claude 4 Opus / Sonnet</strong></td>
+                        <td>文學性翻譯、語氣保留</td>
+                        <td>保留語氣、幽默和文學風格的最佳選擇；對角色個性的把握細膩</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GPT-5 系列</strong></td>
+                        <td>通用一致性翻譯</td>
+                        <td>跨語言對穩定性最高，50+ 語言表現均衡；指令遵循能力強</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gemini 3.0 Pro</strong></td>
+                        <td>超長上下文處理</td>
+                        <td>支援超長上下文視窗，適合需要全章節一致性的場景</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen-MT (Turbo)</strong></td>
+                        <td>中日韓翻譯專精</td>
+                        <td>亞洲語言翻譯品質頂尖，性價比極高；技術/法律文件的術語準確性強</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DeepSeek-V3</strong></td>
+                        <td>技術性內容翻譯</td>
+                        <td>擅長技術和程式碼相關翻譯；開源可自部署</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>2.2 本地模型：不可忽視的選項</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>模型</th>
+                        <th>參數規模</th>
+                        <th>特點</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>SakuraLLM</strong></td>
+                        <td>7B / 14B</td>
+                        <td>輕小說/Galgame 專用微調；ACGN 文體風格自然；奇幻詞彙表現優異</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen 2.5 / 3</strong></td>
+                        <td>7B–72B</td>
+                        <td>中日文理解能力強；可本地部署；多種尺寸可選</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DeepSeek-V3 (本地)</strong></td>
+                        <td>685B (MoE)</td>
+                        <td>需大量 VRAM；翻譯品質接近頂尖閉源模型</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Llama 3 / 4</strong></td>
+                        <td>8B–405B</td>
+                        <td>可用翻譯語料微調；社群活躍</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mistral Large / Medium</strong></td>
+                        <td>多種尺寸</td>
+                        <td>歐洲語言強，日中較弱但可微調</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card highlight">
+            <div class="card-title">💡 關鍵洞察</div>
+            <p><strong>SakuraLLM 的啟示：</strong>一個僅 7B 參數的模型，因為在輕小說語料上做了專門微調，其奇幻異世界詞彙翻譯甚至被社群評價為「比出版社菜鳥翻的還好」。但它在人名一致性和省略主語的推理上仍有明顯不足。這說明：模型選擇的關鍵不是大小，而是「任務匹配度」。</p>
+        </div>
+
+        <h3>2.3 推薦的混合策略</h3>
+
+        <div class="card">
+            <p><strong>方案 A（品質優先）：</strong>以 Claude Opus 或 GPT-5 作為主翻譯引擎，以 Qwen-MT 作為品質交叉驗證。適合追求最高品質的商業級翻譯。</p>
+            <p><strong>方案 B（性價比優先）：</strong>以 SakuraLLM（本地）生成草稿，以雲端模型（Claude Sonnet / GPT-4.1）進行審校。適合大量翻譯的個人譯者。</p>
+            <p><strong>方案 C（全本地）：</strong>以 Qwen 2.5-14B 或 SakuraLLM-14B 作為主翻譯引擎，配合自建術語表。適合重視隱私與成本控制的使用者。</p>
+        </div>
+    </section>
+
+    <!-- Chapter 3 -->
+    <section class="chapter" id="ch3">
+        <div class="chapter-header">
+            <div class="chapter-num">03</div>
+            <h2>翻譯工作流設計</h2>
+        </div>
+
+        <h3>3.1 推薦的標準流程</h3>
+
+        <div class="flow">
+            <div class="flow-step primary">前置準備</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">文本預處理</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">初譯生成</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">多模型交叉驗證</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">後編輯潤色</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step primary">品質審核</div>
+        </div>
+
+        <h3>3.2 各階段詳解</h3>
+
+        <h4>① 前置準備</h4>
+        <p>在開始翻譯之前，你需要完成以下準備工作：通讀至少前三章原文，掌握故事的核心設定和角色關係；建立角色名稱對照表（日文原名→中文譯名）；建立該作品的專用術語表（魔法名、技能名、地名等）；確定翻譯風格基調——是貼近原文的「直譯風」還是更流暢的「意譯風」。</p>
+
+        <h4>② 文本預處理</h4>
+        <p>將原文按照合理的段落分段。建議每次輸入 800–1500 字元的日文段落（約 400–750 個漢字/假名）。過短會丟失上下文，過長則可能超出模型的有效注意力範圍。對話密集的段落可以稍長，描寫密集的段落建議稍短。同時標記任何需要特殊處理的元素：如Ruby 標注（振り仮名）、特殊符號、作者自創詞等。</p>
+
+        <h4>③ 初譯生成</h4>
+        <p>使用你選定的主翻譯模型，搭配精心設計的 Prompt（見第四章），生成第一版翻譯。在 Prompt 中一定要附帶角色名稱對照表和相關術語表。如果使用本地模型如 SakuraLLM，可以直接利用其內建的 GalTransl 翻譯格式。</p>
+
+        <h4>④ 多模型交叉驗證（推薦但非必要）</h4>
+        <p>將同一段原文輸入第二個模型，取得另一版翻譯。比較兩版的差異——如果兩個模型在某處的翻譯完全不同，那裡很可能是原文有歧義或較難處理的地方，需要人工介入判斷。你可以建立自動化工作流，自動標記兩版差異超過閾值的段落。</p>
+
+        <h4>⑤ 後編輯潤色</h4>
+        <p>人工（或用另一個 LLM 輔助）對初譯進行潤色。重點關注：主語是否正確補全、角色語氣是否一致、譯名是否統一、中文是否自然流暢。詳見第八章。</p>
+
+        <h4>⑥ 品質審核</h4>
+        <p>最終檢查，確認全文的一致性、術語統一性、以及是否有遺漏或幻覺翻譯。可以用 LLM 做最後一輪自動化審校。</p>
+    </section>
+
+    <!-- Chapter 4 -->
+    <section class="chapter" id="ch4">
+        <div class="chapter-header">
+            <div class="chapter-num">04</div>
+            <h2>Prompt 工程：系統提示詞範本</h2>
+        </div>
+
+        <p>Prompt 設計是影響翻譯品質最關鍵的因素之一。以下提供經過反覆測試的提示詞範本，適用於大多數雲端 LLM。</p>
+
+        <h3>4.1 基礎系統提示詞</h3>
+
+        <div class="code-block"><span class="comment"># 系統提示詞（System Prompt）</span>
+
+<span class="label">## 角色定義</span>
+你是一位精通日文和繁體中文的資深輕小說翻譯家，擁有豐富的 ACGN 文化背景知識。
+
+<span class="label">## 翻譯原則</span>
+<span class="string">1. 準確性優先：</span>忠實傳達原文的每一個語義，不遺漏、不添加。
+<span class="string">2. 自然流暢：</span>譯文應讀起來像是原生中文輕小說，而非翻譯腔。
+<span class="string">3. 角色語氣：</span>嚴格保持每個角色的說話風格與口吻。
+<span class="string">4. 主語補全：</span>日文經常省略主語，翻譯時必須根據上下文正確補全。
+<span class="string">5. 術語一致：</span>嚴格按照提供的術語表翻譯專有名詞。
+<span class="string">6. 不過度意譯：</span>在保持自然的前提下，盡量貼近原文的句式和節奏。
+
+<span class="label">## 格式要求</span>
+- 只輸出譯文，不加解釋或註釋。
+- 保留原文的段落格式和對話結構。
+- 對話使用「」，內心獨白使用（）。
+- 遇到無法確定的翻譯，在該處標註 [?] 供後續審核。
+
+<span class="label">## 術語表</span>
+（在此插入角色名稱與專有名詞對照表）</div>
+
+        <h3>4.2 角色名稱與術語表格式</h3>
+
+        <div class="code-block"><span class="label">## 角色名稱對照</span>
+| 日文 | 中文 | 備註 |
+|------|------|------|
+| 桐ヶ谷和人 | 桐谷和人 | 男主角，通稱「キリト」→「桐人」 |
+| アスナ | 亞絲娜 | 女主角，本名「結城明日奈」 |
+| ユイ | 結衣 | AI 精靈 |
+
+<span class="label">## 專有名詞對照</span>
+| 日文 | 中文 | 備註 |
+|------|------|------|
+| ソードアート・オンライン | Sword Art Online | 保留英文，簡稱 SAO |
+| アインクラッド | 艾恩葛朗特 | 浮游城名稱 |
+| スキル | 技能 | 不翻為「技術」 |
+| ヒットポイント | HP | 使用縮寫 |</div>
+
+        <h3>4.3 進階提示詞：針對常見問題的強化指令</h3>
+
+        <div class="code-block"><span class="label">## 針對主語省略的補充指令</span>
+日文原文經常省略主語。翻譯時你必須：
+- 根據動詞的敬語形式判斷說話者/行為者
+- 根據上下文邏輯推斷主語
+- 在對話中根據前後文確定「誰在說話」
+- <span class="keyword">絕對不要</span>用「他」翻譯女性角色的動作，反之亦然
+- 如果無法確定主語，標註 [?] 而非猜測
+
+<span class="label">## 針對語氣保持的補充指令</span>
+不同角色有不同的說話風格：
+- 「～だぜ」「～だろ」→ 陽剛隨性的男性口吻
+- 「～ですわ」「～ですの」→ 大小姐般的優雅口吻
+- 「～じゃ」「～のう」→ 長者/老人的口吻
+- 「～にゃ」「～なの」→ 可愛/撒嬌的口吻
+翻譯時應在中文中找到對應的語氣詞和句式風格，
+但<span class="keyword">不要過度使用</span>語氣詞，以免中文讀起來不自然。
+
+<span class="label">## 針對日式表達的處理指令</span>
+- 日文的雙重否定（～ないわけではない）→ 用中文自然地表達肯定含義
+- 被動式（～された）→ 優先用中文主動語態翻譯
+- 授受動詞（～てくれる/もらう/あげる）→ 表達恩惠/好意的語感要保留
+- 擬聲詞/擬態詞 → 根據上下文選擇合適的中文描述</div>
+
+        <h3>4.4 用於 SakuraLLM 的 GalTransl 格式</h3>
+
+        <div class="code-block"><span class="comment"># SakuraLLM 使用特定的輸入格式</span>
+<span class="comment"># 以下為 GalTransl JSON 格式範例</span>
+
+{
+  <span class="string">"project_config"</span>: {
+    <span class="string">"source_lang"</span>: <span class="string">"ja"</span>,
+    <span class="string">"target_lang"</span>: <span class="string">"zh-tw"</span>,
+    <span class="string">"glossary"</span>: {
+      <span class="string">"キリト"</span>: <span class="string">"桐人"</span>,
+      <span class="string">"アスナ"</span>: <span class="string">"亞絲娜"</span>,
+      <span class="string">"スキル"</span>: <span class="string">"技能"</span>
+    }
+  },
+  <span class="string">"segments"</span>: [
+    {
+      <span class="string">"source"</span>: <span class="string">"キリトは剣を抜いて、前に進んだ。"</span>,
+      <span class="string">"speaker"</span>: <span class="string">""</span>
+    },
+    {
+      <span class="string">"source"</span>: <span class="string">"「大丈夫、俺に任せろ」"</span>,
+      <span class="string">"speaker"</span>: <span class="string">"キリト"</span>
+    }
+  ]
+}</div>
+
+        <div class="tip">
+            <div class="tip-icon">💡</div>
+            <div>
+                <strong>提示：</strong>如果使用 SakuraLLM 的 GalTransl 模式，標注 <code>speaker</code> 欄位會顯著提升對話翻譯的準確度，因為模型可以直接知道是誰在說話，而不需要從上下文推斷。
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapter 5 -->
+    <section class="chapter" id="ch5">
+        <div class="chapter-header">
+            <div class="chapter-num">05</div>
+            <h2>日文輕小說翻譯的核心難點</h2>
+        </div>
+
+        <h3>5.1 主語省略與性別誤判</h3>
+
+        <p>這是日→中 LLM 翻譯中最常見也最嚴重的問題。日文是一種「高語境」語言，大量依賴上下文推斷主語。LLM 在缺乏足夠上下文時，經常「猜錯」主語，甚至把男性角色翻成「她」。</p>
+
+        <div class="example">
+            <div class="example-header">範例：主語省略的陷阱</div>
+            <div class="example-body">
+                <div class="example-row">
+                    <span class="lang-tag jp">原文</span>
+                    剣を構えて、一歩前に出た。振り返ると、微笑んでいた。
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag bad">❌ 誤譯</span>
+                    她架起劍，向前踏出一步。回頭一看，她在微笑。<br>
+                    <small style="color:#999">（問題：兩句主語可能不同；前句可能是男主角，後句是女配角）</small>
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag good">✅ 正確</span>
+                    桐人架起劍，向前踏出一步。回頭一看，亞絲娜正微笑著。<br>
+                    <small style="color:#999">（根據上下文正確補全了兩個不同的主語）</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card warning">
+            <div class="card-title">⚠️ 應對策略</div>
+            <p>在 Prompt 中明確要求模型標注不確定的主語為 [?]；提供前文摘要讓模型知道場景中有哪些角色；使用多模型交叉驗證，如果兩個模型給出不同主語，則需人工判斷。</p>
+        </div>
+
+        <h3>5.2 角色語氣（キャラ語尾）</h3>
+
+        <p>輕小說中角色的說話方式是其個性的核心表現。日文中的「語尾」（如「～だぜ」「～ですわ」「～にゃん」）承載了大量角色資訊。翻譯時既要傳達這種個性，又不能讓中文讀起來生硬。</p>
+
+        <div class="example">
+            <div class="example-header">範例：語尾翻譯的平衡</div>
+            <div class="example-body">
+                <div class="example-row">
+                    <span class="lang-tag jp">原文</span>
+                    「あら、あなたもこの迷宮に来たのですの？面白いですわね」
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag bad">❌ 過度</span>
+                    「噢呀，你也來到這座迷宮了嗎呢？真是有趣極了呢呀～」
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag bad">❌ 不足</span>
+                    「哦，你也來這個迷宮了？挺有意思的。」
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag good">✅ 恰當</span>
+                    「哎呀，你也來到這座迷宮了嗎？還真是有趣呢。」<br>
+                    <small style="color:#999">（「哎呀」傳達了大小姐的優雅驚訝，整體語調保持了得體感）</small>
+                </div>
+            </div>
+        </div>
+
+        <h3>5.3 ACGN 專有名詞與世界觀設定</h3>
+
+        <p>輕小說中充滿了作者自創的專有名詞——魔法系統、技能名稱、種族名稱等。這些詞彙往往是外來語片假名、和製英語、或漢字造語的混合。LLM 如果沒有術語表的引導，很容易每次翻譯出不同的版本。</p>
+
+        <div class="example">
+            <div class="example-header">範例：片假名術語的不一致翻譯</div>
+            <div class="example-body">
+                <div class="example-row">
+                    <span class="lang-tag jp">原文</span>
+                    エクスカリバー（Excalibur）
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag bad">❌ 不一致</span>
+                    第一章翻為「王者之劍」→ 第三章翻為「誓約勝利之劍」→ 第五章翻為「Excalibur」
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag good">✅ 一致</span>
+                    全文統一使用「誓約勝利之劍」（在術語表中定義）
+                </div>
+            </div>
+        </div>
+
+        <h3>5.4 日文被動句與授受表達</h3>
+
+        <p>日文大量使用被動語態和授受動詞（～てくれる/もらう/あげる），直譯成中文會非常不自然。翻譯時需要將被動句轉為主動句，同時保留授受動詞中隱含的「感恩」或「施惠」語感。</p>
+
+        <div class="example">
+            <div class="example-header">範例：被動句轉換</div>
+            <div class="example-body">
+                <div class="example-row">
+                    <span class="lang-tag jp">原文</span>
+                    先生に褒められて、嬉しかった。
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag bad">❌ 直譯</span>
+                    被老師表揚了，很高興。
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag good">✅ 自然</span>
+                    老師誇獎了我，我很高興。
+                </div>
+            </div>
+        </div>
+
+        <h3>5.5 擬聲詞/擬態詞（オノマトペ）</h3>
+
+        <p>日文擁有極為豐富的擬聲詞和擬態詞體系，而中文的對應詞彙相對有限。如「ドキドキ」（心跳加速）、「キラキラ」（閃閃發光）、「ふわふわ」（輕飄飄）等。翻譯時需要根據具體語境選擇最合適的中文表達，而非機械對應。</p>
+
+        <div class="example">
+            <div class="example-header">範例：擬態詞的語境化翻譯</div>
+            <div class="example-body">
+                <div class="example-row">
+                    <span class="lang-tag jp">原文</span>
+                    彼女の髪がさらさらと風に揺れていた。
+                </div>
+                <div class="example-row">
+                    <span class="lang-tag good">✅ 佳譯</span>
+                    她的秀髮隨風輕輕飄動。<br>
+                    <small style="color:#999">（「さらさら」→ 「輕輕飄動」，傳達了順滑飄逸的質感）</small>
+                </div>
+            </div>
+        </div>
+
+        <h3>5.6 LLM 幻覺（Hallucination）</h3>
+
+        <p>LLM 有時會「創造」原文中不存在的內容，或在遇到困難的段落時「跳過」部分原文。在翻譯中，這表現為：添加原文沒有的解釋或描述；省略難以翻譯的句子；把不確定的內容「編」一個看似合理的翻譯。</p>
+
+        <div class="warn">
+            <div class="tip-icon">⚠️</div>
+            <div>
+                <strong>警告：</strong>幻覺問題在所有 LLM 中都存在，包括最先進的模型。務必在後編輯階段逐句對照原文，確認沒有添加或遺漏。SakuraLLM 的官方文件也特別提醒其模型在需要推理省略語素時可能出現事實錯誤或幻覺。
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapter 6 -->
+    <section class="chapter" id="ch6">
+        <div class="chapter-header">
+            <div class="chapter-num">06</div>
+            <h2>術語表與名詞統一管理</h2>
+        </div>
+
+        <p>術語一致性是長篇翻譯品質的基石。一部 20 卷的輕小說，如果專有名詞前後不一致，讀者的閱讀體驗會大打折扣。</p>
+
+        <h3>6.1 術語表的結構設計</h3>
+
+        <p>一份好的術語表應包含以下欄位：日文原文、中文翻譯、英文參考（如有）、類別（人名/地名/技能/物品/種族）、首次出現卷數/章節、備註（翻譯理由或注意事項）。</p>
+
+        <div class="code-block"><span class="comment"># 推薦的術語表格式（CSV 或 JSON）</span>
+
+<span class="label">CSV 格式：</span>
+日文,中文,英文,類別,首次出現,備註
+キリト,桐人,Kirito,人名,第1卷第1章,男主角暱稱
+アインクラッド,艾恩葛朗特,Aincrad,地名,第1卷第1章,浮游城
+ソードスキル,劍技,Sword Skill,術語,第1卷第2章,不翻為「劍術技能」
+ラストアタックボーナス,最後一擊獎勵,Last Attack Bonus,術語,第1卷第3章,簡稱 LAB
+
+<span class="label">JSON 格式（可直接用於 Prompt）：</span>
+{
+  "glossary": [
+    {"ja": "キリト", "zh": "桐人", "type": "name", "note": "男主角暱稱"},
+    {"ja": "アインクラッド", "zh": "艾恩葛朗特", "type": "place"},
+    {"ja": "ソードスキル", "zh": "劍技", "type": "term", "note": "不翻為「劍術技能」"}
+  ]
+}</div>
+
+        <h3>6.2 術語表的維護策略</h3>
+
+        <p>翻譯過程中遇到新術語時，先查詢是否有官方中文版（台版/陸版）的既有翻譯。如果沒有，按照以下優先順序決定翻譯方式：保留原文（適用於已廣為人知的英文詞）→ 音譯（適用於人名、地名）→ 意譯（適用於技能名、系統名）→ 音意結合。每次新增術語後，應在後續所有章節的 Prompt 中更新術語表。</p>
+
+        <div class="tip">
+            <div class="tip-icon">💡</div>
+            <div>
+                <strong>小技巧：</strong>將術語表轉為 JSON 格式放在 System Prompt 中，比放在 User Prompt 中效果更好。這樣模型會把它視為「規則」而非「參考」，遵循度更高。如果術語表很長，可以只在每次翻譯時附上該段落可能出現的術語子集。
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapter 7 -->
+    <section class="chapter" id="ch7">
+        <div class="chapter-header">
+            <div class="chapter-num">07</div>
+            <h2>上下文視窗的最佳運用</h2>
+        </div>
+
+        <p>上下文視窗（Context Window）的大小和使用方式，直接影響翻譯的連貫性和準確性。即使模型支援 128K 甚至更長的上下文，也不意味著你應該把整本書一次性丟進去。</p>
+
+        <h3>7.1 上下文的組成結構</h3>
+
+        <div class="card">
+            <p>一個理想的翻譯上下文應包含四個部分：</p>
+            <p><strong>第一層：系統提示詞</strong>（約 500–1000 token）——翻譯規則、角色定義、格式要求。</p>
+            <p><strong>第二層：術語表</strong>（約 200–800 token）——本段落相關的專有名詞對照。</p>
+            <p><strong>第三層：前文摘要/前文譯文</strong>（約 500–2000 token）——前一段或前幾段的譯文，作為「記憶」幫助模型保持一致性。</p>
+            <p><strong>第四層：當前待譯段落</strong>（約 500–1500 token）——本次需要翻譯的原文。</p>
+        </div>
+
+        <h3>7.2 滑動視窗法</h3>
+
+        <p>對於長篇翻譯，推薦使用「滑動視窗」策略：每次翻譯新段落時，將前一段的原文和譯文作為上下文一同提供。這樣模型可以「記住」前文的翻譯風格和用詞，保持連貫性。視窗大小建議為前 2–3 段，太多反而可能引入噪音。</p>
+
+        <div class="code-block"><span class="comment"># 滑動視窗的 Prompt 結構</span>
+
+<span class="label">[System]</span> （翻譯規則 + 術語表）
+
+<span class="label">[User]</span>
+以下是前文的翻譯結果，供你參考以保持風格一致：
+
+<span class="string">---前文原文---</span>
+（前一段的日文原文）
+
+<span class="string">---前文譯文---</span>
+（前一段的中文翻譯）
+
+<span class="string">---待翻譯段落---</span>
+請翻譯以下日文段落為繁體中文：
+
+（當前段落的日文原文）</div>
+
+        <h3>7.3 章節摘要法（適用於超長文本）</h3>
+
+        <p>當翻譯到後面的章節時，僅靠前幾段的上下文可能不夠。此時可以為每一章維護一份簡短的「章節摘要」，包含：本章出場角色、場景地點、主要事件、情緒基調。在翻譯新章節時，將前幾章的摘要附在上下文中，幫助模型理解更宏觀的故事背景。</p>
+    </section>
+
+    <!-- Chapter 8 -->
+    <section class="chapter" id="ch8">
+        <div class="chapter-header">
+            <div class="chapter-num">08</div>
+            <h2>後編輯與品質保證</h2>
+        </div>
+
+        <p>即使是最好的 LLM，其翻譯也需要人工後編輯。以下是系統性的後編輯檢查清單。</p>
+
+        <h3>8.1 後編輯檢查清單</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>檢查項目</th>
+                        <th>具體內容</th>
+                        <th>嚴重程度</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>主語正確性</strong></td>
+                        <td>每個動作的主體是否正確？性別代詞是否正確？</td>
+                        <td>🔴 致命</td>
+                    </tr>
+                    <tr>
+                        <td><strong>完整性</strong></td>
+                        <td>是否有遺漏的句子或段落？是否有「幻覺」添加的內容？</td>
+                        <td>🔴 致命</td>
+                    </tr>
+                    <tr>
+                        <td><strong>術語一致</strong></td>
+                        <td>所有專有名詞是否與術語表一致？</td>
+                        <td>🟡 重要</td>
+                    </tr>
+                    <tr>
+                        <td><strong>角色語氣</strong></td>
+                        <td>各角色的說話方式是否一致？是否符合其性格設定？</td>
+                        <td>🟡 重要</td>
+                    </tr>
+                    <tr>
+                        <td><strong>流暢度</strong></td>
+                        <td>中文是否自然？是否有翻譯腔？</td>
+                        <td>🟢 改善</td>
+                    </tr>
+                    <tr>
+                        <td><strong>語法正確</strong></td>
+                        <td>是否有語病、錯字、標點錯誤？</td>
+                        <td>🟢 改善</td>
+                    </tr>
+                    <tr>
+                        <td><strong>格式</strong></td>
+                        <td>段落分段、對話標點是否正確？</td>
+                        <td>🔵 細節</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>8.2 利用 LLM 輔助後編輯</h3>
+
+        <p>你可以使用另一個 LLM（或同一個模型的不同對話）來輔助後編輯。以下是一個審校用的提示詞：</p>
+
+        <div class="code-block"><span class="label">## 審校提示詞</span>
+你是一位資深的日中翻譯審校編輯。請比對以下日文原文和中文譯文，
+找出所有問題並提出修改建議。
+
+<span class="keyword">重點檢查：</span>
+1. 主語是否正確（特別注意性別）
+2. 是否有遺漏或多餘的內容
+3. 術語是否與術語表一致
+4. 語氣是否符合角色設定
+5. 中文表達是否自然流暢
+
+請以表格形式列出問題：
+| 位置 | 原文 | 當前譯文 | 問題 | 建議修改 |
+
+<span class="string">---日文原文---</span>
+（原文）
+
+<span class="string">---中文譯文---</span>
+（譯文）
+
+<span class="string">---術語表---</span>
+（術語表）</div>
+
+        <h3>8.3 最終品質自檢：回譯法</h3>
+
+        <p>對於特別重要或難度較高的段落，可以使用「回譯法」：將中文譯文翻譯回日文，然後比較回譯結果與原文的差異。如果差異很大，說明譯文可能偏離了原文的語義。這不是一個完美的方法，但可以快速發現嚴重的誤譯。</p>
+    </section>
+
+    <!-- Chapter 9 -->
+    <section class="chapter" id="ch9">
+        <div class="chapter-header">
+            <div class="chapter-num">09</div>
+            <h2>工具鏈與環境配置</h2>
+        </div>
+
+        <h3>9.1 雲端 API 方案</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>工具</th>
+                        <th>用途</th>
+                        <th>備註</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>OpenAI API</strong></td>
+                        <td>GPT-5 / GPT-4.1 翻譯</td>
+                        <td>支援 Batch API 可降低成本</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Anthropic API</strong></td>
+                        <td>Claude Opus / Sonnet 翻譯</td>
+                        <td>文學翻譯首選</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen-MT API</strong></td>
+                        <td>阿里通義翻譯專用模型</td>
+                        <td>中日翻譯性價比最高</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AiNiee</strong></td>
+                        <td>翻譯前端工具</td>
+                        <td>支援多種 API 和批量翻譯，可配合 mtool</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GalTransl</strong></td>
+                        <td>Galgame/輕小說翻譯框架</td>
+                        <td>支援術語表、多模型、品質管控</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>9.2 本地部署方案</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>工具</th>
+                        <th>用途</th>
+                        <th>備註</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>LM Studio</strong></td>
+                        <td>一站式本地 LLM 部署</td>
+                        <td>GUI 操作，對新手友好</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ollama</strong></td>
+                        <td>命令列本地 LLM 部署</td>
+                        <td>輕量快速，適合自動化腳本</td>
+                    </tr>
+                    <tr>
+                        <td><strong>llama.cpp</strong></td>
+                        <td>底層推理引擎</td>
+                        <td>支援 GGUF 量化格式，記憶體效率高</td>
+                    </tr>
+                    <tr>
+                        <td><strong>vLLM</strong></td>
+                        <td>高效推理服務</td>
+                        <td>適合多人共用或大規模翻譯</td>
+                    </tr>
+                    <tr>
+                        <td><strong>沉浸式翻譯</strong></td>
+                        <td>瀏覽器翻譯外掛</td>
+                        <td>可連接本地 LLM API 即時翻譯網頁</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>9.3 最低硬體需求參考</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>模型（量化）</th>
+                        <th>VRAM 需求</th>
+                        <th>推薦 GPU</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>SakuraLLM-7B (Q4)</td>
+                        <td>~6 GB</td>
+                        <td>RTX 3060 12GB / RTX 4060</td>
+                    </tr>
+                    <tr>
+                        <td>Qwen2.5-14B (Q4)</td>
+                        <td>~10 GB</td>
+                        <td>RTX 3090 / RTX 4070 Ti</td>
+                    </tr>
+                    <tr>
+                        <td>Qwen2.5-32B (Q4)</td>
+                        <td>~20 GB</td>
+                        <td>RTX 4090 / RTX 3090×2</td>
+                    </tr>
+                    <tr>
+                        <td>Qwen2.5-72B (Q4)</td>
+                        <td>~44 GB</td>
+                        <td>A100 80GB / 雙 RTX 4090</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tip">
+            <div class="tip-icon">💡</div>
+            <div>
+                <strong>提示：</strong>如果你的 GPU VRAM 不足，可以考慮使用 CPU 推理（速度較慢但可行）或使用 Q3/Q2 等更低位元的量化版本。另外，Apple Silicon Mac 的統一記憶體架構對本地推理相當友好，M2/M3/M4 系列的 Mac 可以高效運行較大的模型。
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapter 10 -->
+    <section class="chapter" id="ch10">
+        <div class="chapter-header">
+            <div class="chapter-num">10</div>
+            <h2>常見陷阱與解決方案速查</h2>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="min-width:140px">陷阱</th>
+                        <th>典型表現</th>
+                        <th>解決方案</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>人名不一致</strong></td>
+                        <td>假名人名在不同段落被翻成不同的漢字</td>
+                        <td>在術語表中明確指定所有人名翻譯；翻譯時每次都附帶術語表</td>
+                    </tr>
+                    <tr>
+                        <td><strong>性別混淆</strong></td>
+                        <td>男角色用「她」，女角色用「他」</td>
+                        <td>在 Prompt 中強調性別；提供角色性別列表；後編輯重點檢查</td>
+                    </tr>
+                    <tr>
+                        <td><strong>翻譯腔</strong></td>
+                        <td>「這不是很好嗎？」「被～了」等不自然的中文</td>
+                        <td>在 Prompt 中加入「避免翻譯腔」指令；提供好的翻譯範例</td>
+                    </tr>
+                    <tr>
+                        <td><strong>語氣扁平化</strong></td>
+                        <td>所有角色說話方式相同，失去個性</td>
+                        <td>為每個角色定義說話風格；使用 speaker 標注</td>
+                    </tr>
+                    <tr>
+                        <td><strong>省略翻譯</strong></td>
+                        <td>困難的句子被跳過或簡化</td>
+                        <td>逐句對照原文；使用回譯法驗證</td>
+                    </tr>
+                    <tr>
+                        <td><strong>幻覺添加</strong></td>
+                        <td>翻譯中出現原文沒有的內容</td>
+                        <td>逐句對照原文；多模型交叉驗證</td>
+                    </tr>
+                    <tr>
+                        <td><strong>敬語層次丟失</strong></td>
+                        <td>日文的丁寧語/謙讓語/尊敬語區別消失</td>
+                        <td>在 Prompt 中說明角色間的關係和禮貌程度</td>
+                    </tr>
+                    <tr>
+                        <td><strong>擬聲詞直譯</strong></td>
+                        <td>「咚咚」「嘩啦」等使用過多或不當</td>
+                        <td>指示模型根據語境意譯擬聲詞，而非機械轉換</td>
+                    </tr>
+                    <tr>
+                        <td><strong>長句斷句不當</strong></td>
+                        <td>日文的長句直接翻成同樣長的中文句子</td>
+                        <td>指示模型適當拆分長句，符合中文閱讀習慣</td>
+                    </tr>
+                    <tr>
+                        <td><strong>文化梗丟失</strong></td>
+                        <td>日本文化特有的梗或雙關語被忽略</td>
+                        <td>在譯文中加腳註，或尋找中文文化中的對等表達</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Chapter 11 -->
+    <section class="chapter" id="ch11">
+        <div class="chapter-header">
+            <div class="chapter-num">11</div>
+            <h2>進階技巧</h2>
+        </div>
+
+        <h3>11.1 Few-Shot 範例法</h3>
+
+        <p>在 Prompt 中提供 2–3 組高品質的翻譯範例（原文+譯文對），可以顯著提升翻譯品質和風格一致性。選擇包含該作品典型翻譯難點的段落作為範例。</p>
+
+        <div class="code-block"><span class="label">## Few-Shot 範例指令</span>
+以下是本作品的翻譯風格範例，請參考此風格進行翻譯：
+
+<span class="string">【範例 1】</span>
+原文：「なあ、キリト。お前、最近ちょっとおかしくないか？」
+譯文：「喂，桐人。你最近是不是有點不對勁？」
+
+<span class="string">【範例 2】</span>
+原文：黒い剣士は静かに頷いた。その瞳には、揺るぎない決意が宿っていた。
+譯文：黑衣劍士靜靜地點了點頭。那雙眼眸中，映著堅定不移的決意。
+
+請按照上述風格翻譯以下段落：</div>
+
+        <h3>11.2 角色卡片法</h3>
+
+        <p>為每個重要角色建立一張「角色卡片」，在涉及該角色對話的段落翻譯時附在 Prompt 中。角色卡片應包含：姓名與稱呼方式、性別與年齡、性格特徵、說話風格描述、常用語氣詞、與其他角色的關係。</p>
+
+        <h3>11.3 溫度與採樣參數調整</h3>
+
+        <p>對於翻譯任務，推薦使用較低的溫度（Temperature）以確保一致性和準確性。建議溫度設定為 0.1–0.3（翻譯準確性優先）或 0.3–0.5（需要更自然流暢的文學翻譯時），避免使用 0.7 以上的溫度，否則翻譯的隨機性會過大。Top-P 建議設為 0.9–0.95。</p>
+
+        <h3>11.4 自動化翻譯管線</h3>
+
+        <p>對於需要翻譯整部作品的場景，建議搭建自動化管線。一個基本的 Python 腳本結構如下：</p>
+
+        <div class="code-block"><span class="comment"># 自動化翻譯管線（概念框架）</span>
+
+<span class="keyword">def</span> translate_chapter(chapter_text, glossary, prev_context):
+    <span class="comment"># 1. 文本分段</span>
+    segments = split_text(chapter_text, max_chars=1200)
+
+    <span class="comment"># 2. 逐段翻譯</span>
+    translations = []
+    <span class="keyword">for</span> seg <span class="keyword">in</span> segments:
+        prompt = build_prompt(
+            system=SYSTEM_PROMPT,
+            glossary=glossary,
+            prev_context=prev_context,
+            source_text=seg
+        )
+        <span class="comment"># 3. 主模型翻譯</span>
+        result_a = call_model_a(prompt)  <span class="comment"># e.g., Claude Opus</span>
+
+        <span class="comment"># 4. （可選）副模型交叉驗證</span>
+        result_b = call_model_b(prompt)  <span class="comment"># e.g., Qwen-MT</span>
+
+        <span class="comment"># 5. 比較差異，選擇或合併</span>
+        final = merge_or_select(result_a, result_b)
+
+        translations.append(final)
+        <span class="comment"># 6. 更新滑動視窗上下文</span>
+        prev_context = update_context(seg, final)
+
+    <span class="keyword">return</span> <span class="string">'\n'</span>.join(translations)</div>
+
+        <h3>11.5 繁簡體處理</h3>
+
+        <p>如果你的目標讀者同時包含繁體和簡體中文使用者，建議先以繁體中文完成翻譯和審校，再使用 OpenCC 等工具進行繁→簡轉換。直接讓模型輸出簡體可能會影響某些詞彙的選擇（如「軟體/軟件」「記憶體/內存」等）。在 System Prompt 中明確指定「使用臺灣繁體中文」或「使用大陸簡體中文」，可以減少這類問題。</p>
+    </section>
+
+    <!-- Chapter 12 -->
+    <section class="chapter" id="ch12">
+        <div class="chapter-header">
+            <div class="chapter-num">12</div>
+            <h2>附錄與參考資源</h2>
+        </div>
+
+        <h3>12.1 推薦工具與專案連結</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>資源</th>
+                        <th>說明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>SakuraLLM</strong></td>
+                        <td>輕小說/Galgame 專用日中翻譯模型，GitHub 開源</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GalTransl</strong></td>
+                        <td>自動化翻譯框架，支援多引擎、術語表管理</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AiNiee</strong></td>
+                        <td>基於 ChatGPT 的批量翻譯工具，支援 mtool / Translator++</td>
+                    </tr>
+                    <tr>
+                        <td><strong>沉浸式翻譯</strong></td>
+                        <td>瀏覽器外掛，可連接本地 LLM 即時翻譯</td>
+                    </tr>
+                    <tr>
+                        <td><strong>LM Studio</strong></td>
+                        <td>本地 LLM 部署 GUI 工具</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ollama</strong></td>
+                        <td>命令列本地 LLM 管理工具</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OpenCC</strong></td>
+                        <td>開源繁簡轉換工具</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qwen-MT</strong></td>
+                        <td>阿里雲翻譯專用模型 API</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>12.2 延伸閱讀主題</h3>
+
+        <p>以下是持續精進日文輕小說翻譯技能的建議學習方向：日文文法深化（特別是敬語體系和文學表達）、翻譯理論基礎（功能對等理論、目的論）、Prompt Engineering 最新研究（Chain-of-Thought、Self-Reflection 等技巧在翻譯中的應用）、LoRA / QLoRA 微調技術（如何為特定作品微調本地模型）、以及翻譯品質評估框架（BLEU、COMET、人工評估標準等）。</p>
+
+        <h3>12.3 社群與交流</h3>
+
+        <p>輕小說翻譯社群（如巴哈姆特、PTT、各翻譯組的 Discord）是獲取最新工具資訊和翻譯技巧的重要來源。SakuraLLM 等開源專案的 GitHub Issues 和討論區也是極有價值的知識庫，可以了解其他譯者遇到的問題和解決方案。</p>
+
+        <div class="sep">◆ ◆ ◆</div>
+
+        <div class="card success">
+            <div class="card-title">✅ 結語</div>
+            <p>製作高品質的日文輕小說中文翻譯，關鍵在於：選對工具（不一定最大就最好）、設計好流程（Prompt + 術語表 + 上下文管理）、保持人工把關（後編輯永遠不可省略）。希望本指南能幫助你在 LLM 翻譯的道路上走得更穩、更遠。</p>
+            <p>翻譯是一門藝術，AI 是你的工具。最終的品質，取決於使用工具的人。</p>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>如何製作準確順暢的日文輕小說中文翻譯：完整指南</p>
+    <p>2026 年 4 月版 · 本指南僅供學習交流使用</p>
+</footer>
+
+<a href="#" class="back-top visible" id="backTop">↑</a>
+
+<script>
+    // Back to top button
+    const backTop = document.getElementById('backTop');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 400) {
+            backTop.classList.add('visible');
+        } else {
+            backTop.classList.remove('visible');
+        }
+    });
+
+    // Download functionality
+    function downloadHTML() {
+        const html = document.documentElement.outerHTML;
+        const blob = new Blob([`<!DOCTYPE html>\n${html}`], { type: 'text/html; charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '日文輕小說中文翻譯完整指南.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+
+
+</body></html>
